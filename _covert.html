@@ -1,0 +1,3391 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090b" />
+  <title>/covert</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #111115;
+      --surface-elev: #18181f;
+      --border: #27272f;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --dim: #71717a;
+      --red: #e11d48;
+      --red-bright: #ef233c;
+      --red-soft: rgba(225, 29, 72, 0.14);
+      --red-border: rgba(225, 29, 72, 0.48);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --green-border: rgba(16, 185, 129, 0.45);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.42);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--red), var(--red-bright), var(--red), transparent);
+      z-index: 150;
+      pointer-events: none;
+    }
+
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Sticky Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 9, 11, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + var(--safe-top)) 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      font-family: var(--mono);
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      user-select: none;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .brand .slash {
+      color: var(--red-bright);
+    }
+
+    .brand .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--red-bright);
+      margin-left: 4px;
+      display: inline-block;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .pill-btn {
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 11px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.97);
+    }
+
+    .pill-btn.active,
+    .pill-btn.accent {
+      border-color: var(--red-border);
+      background: var(--red-soft);
+      color: var(--red-bright);
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--red-bright);
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn.active {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      color: var(--red-bright);
+    }
+
+    /* Pre-game pill switcher */
+    .pregame-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .subtab-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+    }
+
+    .subtab-btn {
+      min-height: 38px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .subtab-btn.active {
+      background: var(--red-soft);
+      color: var(--red-bright);
+      border: 1px solid var(--red-border);
+    }
+
+    /* Screens */
+    .screen {
+      flex: 1;
+      padding: 14px 14px calc(28px + var(--safe-bottom));
+    }
+
+    .main-area {
+      flex: 1;
+      padding: 14px 14px calc(92px + var(--safe-bottom));
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.16s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.015), transparent), var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .section-title {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-title-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-bar {
+      width: 4px;
+      height: 14px;
+      border-radius: 2px;
+      background: var(--red-bright);
+      flex-shrink: 0;
+    }
+
+    .hint-text {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* Inputs & Buttons */
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .label {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .counter-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--amber);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 44px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--red);
+    }
+
+    .input.mono-code {
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--red-bright);
+      text-align: center;
+    }
+
+    .textarea {
+      min-height: 92px;
+      resize: vertical;
+      font-family: var(--mono);
+      font-size: 12.5px;
+    }
+
+    .row-flex {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-elev);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+      text-align: center;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.36;
+      cursor: not-allowed;
+    }
+
+    .btn-red {
+      background: var(--red);
+      border-color: var(--red);
+      color: #ffffff;
+    }
+
+    .btn-green {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+
+    .btn-amber {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
+    .btn-outline-red {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      color: var(--red-bright);
+    }
+
+    .btn-wa {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #34d399;
+    }
+
+    .btn-auto {
+      width: auto;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 6px 4px;
+    }
+
+    .link-btn:active {
+      color: var(--red-bright);
+    }
+
+    /* Setup player list */
+    .player-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .player-row-edit {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px 6px 10px;
+      min-height: 46px;
+    }
+
+    .slot-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--dim);
+      min-width: 24px;
+    }
+
+    .player-row-name {
+      flex: 1;
+      font-size: 14.5px;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tiny-icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .tiny-icon-btn:active:not(:disabled) {
+      border-color: var(--red);
+      color: var(--red-bright);
+      background: var(--red-soft);
+    }
+
+    .tiny-icon-btn:disabled {
+      opacity: 0.25;
+      cursor: not-allowed;
+    }
+
+    .warn-text {
+      font-size: 12px;
+      color: var(--red-bright);
+      margin-top: 6px;
+      min-height: 16px;
+    }
+
+    .late-hint {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--red);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+
+    /* Cine esti picker */
+    .pick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .pick-btn {
+      min-height: 58px;
+      padding: 12px 10px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      word-break: break-word;
+      transition: border-color 0.14s ease, background 0.14s ease, transform 0.1s ease;
+    }
+
+    .pick-btn:active {
+      transform: scale(0.97);
+      border-color: var(--red);
+      background: var(--red-soft);
+    }
+
+    .pick-btn.active-slot {
+      border-color: var(--red);
+      background: var(--red-soft);
+      color: var(--red-bright);
+    }
+
+    /* Rules Cards */
+    .rule-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 9px;
+      border-left: 3px solid var(--red);
+    }
+
+    .rule-card h3 {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--red-bright);
+      margin-bottom: 4px;
+    }
+
+    .rule-card p {
+      font-size: 13.5px;
+      color: #e4e4e7;
+      line-height: 1.5;
+    }
+
+    /* Live Stats Bar */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 8px;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .stat-box.score-box {
+      border-color: var(--red-border);
+      background: linear-gradient(180deg, rgba(225, 29, 72, 0.12), var(--surface));
+    }
+
+    .stat-val {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .stat-box.score-box .stat-val {
+      color: var(--red-bright);
+    }
+
+    .stat-lbl {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .sweep-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--green);
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      border-radius: 999px;
+      padding: 1px 6px;
+    }
+
+    /* Mission Cards (Blurred by default) */
+    .mission-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 11px;
+      position: relative;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .mission-card.tier-hard {
+      border-color: rgba(225, 29, 72, 0.55);
+      box-shadow: inset 3px 0 0 var(--red-bright), 0 0 18px rgba(225, 29, 72, 0.10);
+    }
+
+    .mission-card.status-done {
+      border-color: var(--green-border);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), var(--surface));
+      box-shadow: inset 3px 0 0 var(--green);
+    }
+
+    .mission-card.status-caught {
+      border-color: var(--red-border);
+      background: linear-gradient(180deg, rgba(225, 29, 72, 0.08), var(--surface));
+      box-shadow: inset 3px 0 0 var(--red);
+    }
+
+    .mission-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .badges-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tier-badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-elev);
+      color: var(--text);
+    }
+
+    .tier-badge.easy {
+      color: #e4e4e7;
+      border-color: #3f3f46;
+    }
+
+    .tier-badge.medium {
+      color: var(--amber);
+      border-color: var(--amber-border);
+      background: var(--amber-soft);
+    }
+
+    .tier-badge.hard {
+      color: var(--red-bright);
+      border-color: var(--red-border);
+      background: var(--red-soft);
+    }
+
+    .tb-pill {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #ffffff;
+      background: var(--red);
+      border-radius: 6px;
+      padding: 3px 6px;
+    }
+
+    .status-pill {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .status-pill.done {
+      color: var(--green);
+      background: var(--green-soft);
+      border-color: var(--green-border);
+    }
+
+    .status-pill.caught {
+      color: var(--red-bright);
+      background: var(--red-soft);
+      border-color: var(--red-border);
+    }
+
+    .mission-body {
+      position: relative;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      min-height: 46px;
+      padding: 4px 2px;
+    }
+
+    .mission-text {
+      font-size: 15.5px;
+      line-height: 1.5;
+      color: var(--text);
+      transition: filter 0.18s ease, opacity 0.18s ease;
+    }
+
+    .mission-card.status-caught .mission-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .mission-card.is-blurred .mission-text {
+      filter: blur(8px);
+      opacity: 0.45;
+      user-select: none;
+      -webkit-user-select: none;
+      pointer-events: none;
+    }
+
+    .blur-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .blur-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--red-bright);
+      background: rgba(9, 9, 11, 0.78);
+      border: 1px solid var(--red-border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+    }
+
+    .mission-card.is-blurred .blur-overlay {
+      display: flex;
+    }
+
+    .unblur-hint {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--dim);
+      margin-top: 6px;
+      text-align: right;
+    }
+
+    .mission-card.is-blurred .unblur-hint {
+      display: none;
+    }
+
+    .mission-actions {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr 1fr;
+      gap: 7px;
+    }
+
+    .m-btn {
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elev);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.1s ease, background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+    }
+
+    .m-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .m-btn:disabled {
+      opacity: 0.30;
+      cursor: not-allowed;
+    }
+
+    .m-btn.btn-m-done.active {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+
+    .m-btn.btn-m-swap {
+      color: var(--amber);
+      border-color: rgba(245, 158, 11, 0.28);
+    }
+
+    .m-btn.btn-m-caught.active {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      color: var(--red-bright);
+    }
+
+    /* Prins! tab */
+    .tokens-panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .token-dots {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .token-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--red-bright);
+      border: 2px solid var(--red-bright);
+      box-shadow: 0 0 12px rgba(239, 35, 60, 0.45);
+      transition: all 0.2s ease;
+    }
+
+    .token-dot.burned {
+      background: transparent;
+      border-color: var(--dim);
+      box-shadow: none;
+    }
+
+    .token-count-text {
+      font-family: var(--mono);
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .exhausted-banner {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--red-bright);
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .log-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .log-item.hit { border-left: 3px solid var(--green); }
+    .log-item.miss { border-left: 3px solid var(--red-bright); }
+
+    .log-title { font-size: 13.5px; font-weight: 700; }
+    .log-note { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    .log-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      min-height: 32px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-elev);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mini-btn.undo {
+      border-color: var(--amber-border);
+      color: var(--amber);
+      background: var(--amber-soft);
+    }
+
+    .susp-row {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+    }
+
+    .susp-name {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    /* Personal Score & Mission Readout */
+    .summary-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+
+    .summary-line:last-child { border-bottom: none; }
+
+    .summary-line.total {
+      padding-top: 10px;
+      font-family: var(--mono);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--red-bright);
+    }
+
+    .readout-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 7px;
+      font-size: 13px;
+    }
+
+    .readout-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* Host Scoreboard Rows */
+    .host-score-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 9px;
+    }
+
+    .host-score-card.is-me {
+      border-color: rgba(225, 29, 72, 0.45);
+    }
+
+    .hsc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .hsc-name {
+      font-size: 14.5px;
+      font-weight: 800;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .hsc-total-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .hsc-total {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--red-bright);
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
+      border-radius: 999px;
+      padding: 2px 9px;
+    }
+
+    .hsc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .hsc-ctrl {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 4px;
+      text-align: center;
+    }
+
+    .hsc-lbl {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+    }
+
+    .step-btn {
+      width: 24px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-elev);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .step-btn:active {
+      border-color: var(--red);
+      color: var(--red-bright);
+    }
+
+    .step-val {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 800;
+      min-width: 14px;
+      text-align: center;
+    }
+
+    .toggle-g-btn {
+      width: 100%;
+      min-height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-elev);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .toggle-g-btn.on {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      color: var(--red-bright);
+    }
+
+    .hsc-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .hsc-mini-badge {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--green-border);
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    /* Podium & Final Leaderboard */
+    .podium-stage {
+      display: grid;
+      grid-template-columns: 1fr 1.16fr 1fr;
+      gap: 8px;
+      align-items: end;
+      margin: 12px 0;
+    }
+
+    .podium-col {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      animation: popUp 0.35s ease backwards;
+    }
+
+    .podium-col.rank-1 {
+      border-color: var(--red);
+      background: linear-gradient(180deg, rgba(225, 29, 72, 0.22), var(--bg));
+      padding: 16px 8px 14px;
+      box-shadow: 0 0 24px rgba(225, 29, 72, 0.18);
+    }
+
+    .podium-col.rank-2 {
+      border-color: #71717a;
+      padding: 12px 6px;
+    }
+
+    .podium-col.rank-3 {
+      border-color: #52525b;
+      padding: 9px 6px;
+    }
+
+    @keyframes popUp {
+      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .crown-wrap {
+      color: var(--red-bright);
+      margin-bottom: 2px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .pod-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .podium-col.rank-1 .pod-label { color: var(--red-bright); }
+
+    .pod-name {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 4px 0 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pod-score {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .rank-table {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .rank-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .rank-pos {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      min-width: 24px;
+    }
+
+    .rank-pts {
+      font-family: var(--mono);
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--red-bright);
+      flex-shrink: 0;
+    }
+
+    .awards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .award-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .award-card.full { grid-column: 1 / -1; }
+
+    .award-tag {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--red-bright);
+      margin-bottom: 3px;
+    }
+
+    .award-val { font-size: 13.5px; font-weight: 800; word-break: break-word; }
+    .award-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .dare-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .dare-chip {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
+      color: var(--red-bright);
+    }
+
+    .tb-note {
+      font-size: 12px;
+      color: var(--amber);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      z-index: 40;
+      background: rgba(9, 9, 11, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px calc(8px + var(--safe-bottom));
+    }
+
+    .nav-btn {
+      min-height: 52px;
+      background: none;
+      border: none;
+      color: var(--dim);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--red-bright);
+      background: var(--red-soft);
+    }
+
+    /* Custom Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(5, 5, 7, 0.86);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--red);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+    }
+
+    .modal-title {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .modal-body {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .modal-actions.stack { grid-template-columns: 1fr; }
+
+    .seg-btn {
+      min-height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      color: var(--red-bright);
+    }
+
+    .collapse-trigger {
+      width: 100%;
+      min-height: 40px;
+      background: none;
+      border: none;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(64px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 120;
+      background: var(--surface-elev);
+      color: var(--text);
+      border: 1px solid var(--red-border);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 110;
+    }
+
+    .hidden { display: none !important; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mb-2 { margin-bottom: 8px; }
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red-bright); }
+    .text-amber { color: var(--amber); }
+    .text-muted { color: var(--muted); }
+    .text-center { text-align: center; }
+    .mono { font-family: var(--mono); }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+  <div class="toast" id="toast"></div>
+
+  <!-- SCREEN 1: PRE-GAME (REGULI / CINE ESTI) -->
+  <div class="app-shell hidden" id="screen-pregame">
+    <header class="topbar">
+      <div class="brand"><span class="slash">/</span>covert<span class="dot"></span></div>
+      <div class="top-actions">
+        <span class="counter-pill mono hidden" id="pregame-code-pill">K7M2</span>
+        <button type="button" class="pill-btn accent" id="pregame-host-btn">Host</button>
+      </div>
+    </header>
+
+    <div class="screen">
+      <div class="pregame-pills" id="pregame-pills">
+        <button type="button" class="subtab-btn active" data-pre="rules">Reguli</button>
+        <button type="button" class="subtab-btn" data-pre="pick">Cine esti?</button>
+        <button type="button" class="subtab-btn" data-pre="host">Host</button>
+      </div>
+
+      <!-- Pre-game: Reguli -->
+      <div id="pre-panel-rules">
+        <div id="pregame-rules-content"></div>
+        <button type="button" class="btn btn-red mt-2" id="pregame-cta-btn">Am inteles, alege numele</button>
+      </div>
+
+      <!-- Pre-game: Cine esti? -->
+      <div id="pre-panel-pick" class="hidden">
+        <div class="card">
+          <div class="section-title">
+            <span class="section-title-left"><span class="title-bar"></span>Cine esti?</span>
+          </div>
+          <p class="hint-text">Alege numele tau ca sa iti vezi cele 5 misiuni secrete. Nu intra pe profilul altcuiva.</p>
+          <div class="pick-grid" id="pick-player-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: HOST CONSOLE (SETUP / REGULI / CLASAMENT) -->
+  <div class="app-shell hidden" id="screen-host">
+    <header class="topbar">
+      <div class="brand"><span class="slash">/</span>covert<span class="dot"></span></div>
+      <div class="top-actions">
+        <button type="button" class="pill-btn" id="host-back-btn">Inapoi</button>
+      </div>
+    </header>
+
+    <div class="screen">
+      <div class="subtab-pills" id="host-subtabs">
+        <button type="button" class="subtab-btn active" data-host="setup">Setup</button>
+        <button type="button" class="subtab-btn" data-host="rules">Reguli</button>
+        <button type="button" class="subtab-btn" data-host="board">Clasament</button>
+      </div>
+
+      <!-- HOST SUB-TAB 1: SETUP -->
+      <div id="host-panel-setup">
+        <div class="card">
+          <div class="section-title">
+            <span class="section-title-left"><span class="title-bar"></span>Setup joc</span>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label class="label" for="setup-code-input">Cod de seara</label>
+            </div>
+            <div class="row-flex">
+              <input type="text" id="setup-code-input" class="input mono-code" maxlength="12" autocomplete="off" spellcheck="false" placeholder="K7M2" />
+              <button type="button" class="btn btn-auto" id="new-code-btn">Cod nou</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <span class="label">Jucatori (2 pana la 12)</span>
+              <span class="counter-pill" id="setup-count-pill">0/12</span>
+            </div>
+
+            <div class="player-list" id="setup-player-list"></div>
+
+            <div class="row-flex">
+              <input type="text" id="setup-add-input" class="input" maxlength="20" autocomplete="off" placeholder="Nume jucator..." />
+              <button type="button" class="btn btn-red btn-auto" id="setup-add-btn">Adauga</button>
+            </div>
+            <div class="warn-text" id="setup-warn"></div>
+
+            <button type="button" class="btn btn-amber mt-2" id="append-late-btn">Adauga jucator (fara reset)</button>
+            <p class="late-hint">Numele noi sunt adaugate strict la finalul listei, iar jucatorii existenti isi pastreaza exact aceleasi misiuni si rezerve.</p>
+          </div>
+
+          <div class="grid-2 mt-2">
+            <button type="button" class="btn" id="copy-link-btn">Copiaza link</button>
+            <button type="button" class="btn btn-wa" id="wa-share-btn">Trimite pe WhatsApp</button>
+          </div>
+
+          <button type="button" class="btn btn-red mt-2" id="host-enter-game-btn">Intra in joc</button>
+          <div class="text-center mt-2">
+            <button type="button" class="link-btn" id="host-back-to-my-game">Inapoi la jocul meu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- HOST SUB-TAB 2: REGULI -->
+      <div id="host-panel-rules" class="hidden">
+        <div id="host-rules-content"></div>
+      </div>
+
+      <!-- HOST SUB-TAB 3: CLASAMENT -->
+      <div id="host-panel-board" class="hidden">
+        <div id="host-board-edit">
+          <div class="card">
+            <button type="button" class="collapse-trigger" id="import-toggle-btn" aria-expanded="false">
+              <span class="section-title" style="margin-bottom:0;">
+                <span class="title-bar"></span>Importa scoruri (WhatsApp / text)
+              </span>
+              <svg id="import-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div id="import-body" class="hidden mt-2">
+              <p class="hint-text mb-2">Lipeste unul sau mai multe mesaje care contin linii de tipul COVERT|Nume|U|M|G|C1|C2|R|P si apasa Importa automat.</p>
+              <textarea id="import-textarea" class="textarea" placeholder="COVERT|Ana|2|1|1|1|0|0|0"></textarea>
+              <button type="button" class="btn btn-amber mt-2" id="import-apply-btn">Importa automat</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">
+              <span class="section-title-left"><span class="title-bar"></span>Scoruri jucatori</span>
+            </div>
+            <p class="hint-text mb-2">U=Usoara (1p), M=Medie (2p), G=Grea (4p), C1=Capturi +1, C2=Capturi +2, R=Ratate -1, P=Misiuni prinse/pierdute.</p>
+            <div id="host-scoreboard-rows"></div>
+            <button type="button" class="btn btn-red mt-2" id="show-final-podium-btn">Afiseaza clasamentul final</button>
+            <div class="grid-2 mt-2">
+              <button type="button" class="btn btn-outline-red" id="host-reset-scores-btn">Reset scoruri</button>
+              <button type="button" class="btn" id="host-new-game-btn">Joc nou</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="host-board-podium" class="hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: MAIN GAME -->
+  <div class="app-shell hidden" id="screen-game">
+    <header class="topbar">
+      <div class="brand"><span class="slash">/</span>covert<span class="dot"></span></div>
+      <div class="top-actions">
+        <button type="button" class="pill-btn accent" id="game-host-btn">Host</button>
+        <button type="button" class="icon-btn" id="global-eye-btn" aria-label="Arata sau ascunde toate misiunile">
+          <svg id="eye-closed-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          <svg id="eye-open-svg" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-area">
+      <!-- TAB 1: MISIUNI -->
+      <section class="tab-panel active" id="panel-misiuni">
+        <div class="stats-bar">
+          <div class="stat-box score-box">
+            <div class="stat-val" id="stat-score">0/12 pct</div>
+            <div class="stat-lbl">Scor misiuni</div>
+            <div class="sweep-pill hidden" id="stat-sweep-badge">+2 Clean Sweep</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="stat-swaps">2/2</div>
+            <div class="stat-lbl">Swap</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="stat-tokens">2/2</div>
+            <div class="stat-lbl">Jetoane</div>
+          </div>
+        </div>
+
+        <div id="missions-container"></div>
+
+        <div class="text-center mt-2">
+          <button type="button" class="link-btn" id="switch-player-link">Schimba jucatorul (<span id="current-player-label"></span>)</button>
+        </div>
+      </section>
+
+      <!-- TAB 2: PRINS! -->
+      <section class="tab-panel" id="panel-prins">
+        <div class="card">
+          <div class="section-title">
+            <span class="section-title-left"><span class="title-bar"></span>Jetoane de acuzare</span>
+          </div>
+
+          <div class="tokens-panel">
+            <div class="token-dots" id="token-dots">
+              <div class="token-dot"></div>
+              <div class="token-dot"></div>
+            </div>
+            <div class="token-count-text" id="token-count-text">Jetoane: 2/2</div>
+          </div>
+
+          <div class="grid-2">
+            <button type="button" class="btn btn-green" id="open-catch-btn">Am prins pe cineva</button>
+            <button type="button" class="btn btn-outline-red" id="open-miss-btn">Am ratat (-1 pct)</button>
+          </div>
+
+          <div class="exhausted-banner hidden" id="tokens-exhausted">Nu mai ai jetoane de acuzare.</div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <span class="section-title-left"><span class="title-bar"></span>Istoric acuzari</span>
+          </div>
+          <div id="accusations-list"></div>
+        </div>
+
+        <div class="card">
+          <button type="button" class="collapse-trigger" id="susp-toggle-btn" aria-expanded="false">
+            <span class="section-title" style="margin-bottom:0;">
+              <span class="title-bar"></span>Note private de suspiciuni
+            </span>
+            <svg id="susp-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div id="susp-list" class="hidden mt-2"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: REGULI -->
+      <section class="tab-panel" id="panel-reguli">
+        <div id="game-rules-content"></div>
+      </section>
+
+      <!-- TAB 4: SCOR (Personal Reveal) -->
+      <section class="tab-panel" id="panel-scor">
+        <div class="card hidden" id="shared-results-banner">
+          <div class="section-title">
+            <span class="section-title-left"><span class="title-bar"></span>Clasament final disponibil</span>
+          </div>
+          <button type="button" class="btn btn-red" id="open-shared-podium-btn">Vezi podiumul final</button>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <span class="section-title-left"><span class="title-bar"></span>Scorul meu (<span id="scor-player-name"></span>)</span>
+            <span class="tb-pill hidden" id="my-tb-badge">GREA OK</span>
+          </div>
+          <div id="my-summary-rows"></div>
+          <button type="button" class="btn btn-red mt-3" id="copy-score-host-btn">Copiaza scorul pentru Host</button>
+          <button type="button" class="btn btn-wa mt-2" id="wa-score-host-btn">Trimite scorul pe WhatsApp</button>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <span class="section-title-left"><span class="title-bar"></span>Misiunile mele (pentru Reveal)</span>
+          </div>
+          <div id="my-missions-readout"></div>
+        </div>
+
+        <div class="text-center mt-2">
+          <button type="button" class="link-btn" id="scor-to-host-board-btn">Esti gazda? Deschide clasamentul final</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Nav -->
+    <nav class="bottom-nav" aria-label="Navigare">
+      <button type="button" class="nav-btn active" data-tab="misiuni">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Misiuni
+      </button>
+      <button type="button" class="nav-btn" data-tab="prins">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Prins!
+      </button>
+      <button type="button" class="nav-btn" data-tab="reguli">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        Reguli
+      </button>
+      <button type="button" class="nav-btn" data-tab="scor">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98-.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        Scor
+      </button>
+    </nav>
+  </div>
+
+  <!-- SCREEN 4: READ-ONLY SHARED PODIUM -->
+  <div class="app-shell hidden" id="screen-results">
+    <header class="topbar">
+      <div class="brand"><span class="slash">/</span>covert<span class="dot"></span></div>
+      <div class="top-actions">
+        <button type="button" class="pill-btn" id="results-close-btn">Inchide</button>
+      </div>
+    </header>
+    <div class="screen" id="shared-results-container"></div>
+  </div>
+
+  <!-- CUSTOM MODAL -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-title" id="modal-title"></div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* 132 UNIQUE MISSIONS: 48 Usoare, 48 Medii, 36 Grele (zero em/en dashes) */
+      const EASY_MISSIONS = [
+        "Strecoara expresia \"plot twist\" de 2 ori in conversatii diferite, pe ton serios, fara sa zambesti (sa te auda clar cel putin o persoana).",
+        "Foloseste cuvantul \"intamplator\" de 2 ori in aceeasi discutie, cat mai natural (sa te auda clar cel putin o persoana).",
+        "Spune \"it is what it is\" ca reactie la ceva super banal (gen ca nu mai e apa sau a picat o piesa), cu fata serioasa (sa te auda clar cineva).",
+        "Strecoara expresia \"no pun intended\" dupa o gluma sau fraza in care nu exista niciun joc de cuvinte (sa te auda clar cineva).",
+        "Foloseste cuvantul \"circumstante\" intr-o fraza total casual despre ceva minor (sa te auda clar cel putin o persoana).",
+        "Strecoara expresia \"not sus\" intr-o propozitie normala, fara sa te referi la joc, si treci imediat mai departe (sa te auda clar cineva).",
+        "Spune \"fara sa stau prea mult pe ganduri\" inainte sa alegi un lucru complet neimportant (un loc, o gustare, o piesa).",
+        "Strecoara cuvantul \"inexplicabil\" cand vorbesti despre ceva extrem de obisnuit (sa te auda clar cineva).",
+        "Fa un compliment super specific cuiva despre ceva aleatoriu (gen cum isi tine paharul sau cum ii stau sireturile) si treci repede mai departe.",
+        "Intreaba cat e ceasul pe cineva din camera chiar daca ai telefonul langa tine sau in mana.",
+        "Pune un pahar sau o cana cu un servetel impaturit perfect sub ea, ca un ospatar de lux, si nu spune nimic.",
+        "Ridica-te, fa o intindere scurta ca dupa un maraton si stai in picioare macara 20 de secunde langa scaun inainte sa te asezi.",
+        "Gaseste un pretext natural sa-ti schimbi locul cu cel de langa cineva pentru macara 5 minute.",
+        "Da-i cuiva un \"thumbs up\" extrem de serios dupa ce spune ceva total obisnuit, fara sa zambesti.",
+        "Freaca-ti mainile o secunda ca un personaj negativ chiar inainte sa iei o gustare sau o gura de bautura.",
+        "Ciocneste paharul cu cineva de doua ori in decurs de 3 minute, fara sa para ciudat.",
+        "Fa o remarca scurta despre cat de faina e lumina sau acustica intr-un colt complet normal al camerei.",
+        "Asaza-ti telefonul cu ecranul in jos, apoi intoarce-l cu ecranul in sus, apoi iar in jos, intr-un minut, fara sa il deblochezi.",
+        "Ofera-te sa iei ceva de pe masa pentru toata lumea (un servetel, un pahar gol, un ambalaj) si du-l unde ii e locul.",
+        "Razi cu intarziere de vreo 2 secunde dupa ce restul au terminat deja de ras la o gluma.",
+        "Fa discret un \"cheers\" doar din cap (ridici paharul spre o persoana) de 2 ori in momente diferite.",
+        "Spune \"buna observatie\" cu maxima seriozitate cuiva care a zis o banalitate completa.",
+        "Imita postura cuiva din camera (cum sta cu mainile sau picioarele) timp de 30 de secunde cat timp vorbeste.",
+        "Da-i un high-five cuiva pentru un motiv absurd de mic (gen ca a gasit telecomanda sau a deschis o sticla).",
+        "Cere o parere serioasa intre doua lucruri complet nesemnificative (gen ce servetel sau ce pahar arata mai bine).",
+        "Pune un obiect mic de pe masa (capac, servetel, tacam) perfect aliniat cu marginea mesei si verifica-l cu privirea ca un arhitect.",
+        "Bate usor cu degetele pe genunchi sau masa un ritm scurt, apoi opreste-te brusc daca se uita cineva la tine.",
+        "Spune \"corect, ai dreptate\" de 2 ori la rand in aceeasi conversatie, dar cu pauza intre ele.",
+        "Intreaba pe cineva daca vrea apa sau ceva de baut si toarna-i exact cat pare ca vrea fara sa-ti pui si tie.",
+        "Lasa un singur servetel mototolit in forma de biletel exact langa paharul tau cel putin 5 minute.",
+        "Arata cu degetul mare in spate spre o usa sau fereastra cand zici ceva vag gen \"pai depinde ce e pe acolo\".",
+        "Fa un \"finger guns\" discret catre cineva care tocmai ti-a facut un mic serviciu (ti-a dat o farfurie, un pahar, ceva).",
+        "Mijeste putin ochii la un obiect obisnuit din camera timp de 3 secunde si da incet din cap aprobator.",
+        "Spune cuiva \"stii ce zic?\" la finalul unei propozitii care are deja sens singura, de 2 ori in discutii diferite.",
+        "Asaza-ti o mana pe inima pentru 2 secunde cand cineva iti paseaza ceva banal de mancat sau de baut.",
+        "Scoate o bucatica minuscula dintr-un servetel si ruleaz-o tacticos in palme cat asculti pe cineva, timp de 30 de secunde.",
+        "Comenteaza pozitiv despre un lucru complet random de la masa asta (forma unei lingurite, textura paharului, eticheta unei sticle).",
+        "Apropie-te putin de cineva si sopteste-i ceva total neinteresant si public (gen \"mai sunt servetele pe masa\").",
+        "Schimba brusc tonul si spune \"pai da, exact asta ziceam si eu\" chiar daca n-ai zis nimic pe tema respectiva in ultimele 5 minute.",
+        "Ia un pahar gol sau aproape gol si plimba-te cu el pana in alt colt al camerei si inapoi fara sa-l reumpli.",
+        "Foloseste numele unei persoane din grup ca si cum ai vorbi despre ea la persoana a treia, desi sta chiar langa tine.",
+        "Da-ti o palma foarte usoara peste frunte ca si cum ai uitat ceva vital, apoi zi linistit \"nu, lasa, era altceva\".",
+        "Muta o perna sau un scaun cu vreo 10 cm fara sa explici de ce si continua discutia normal.",
+        "Cand se termina o piesa si e liniste 2 secunde, bate de exact 2 ori incet din palme ca la o piesa de teatru.",
+        "Pune grupului o intrebare random de \"ai prefera\" (would you rather) si lasa lumea sa dezbata macara un minut.",
+        "Ridica degetul aratator ca si cum ai o interventie geniala, asteapta o secunda sa se uite cineva, apoi zi ceva banal.",
+        "Asaza-ti barbia in palma cu coatele pe masa sau genunchi si priveste pe cineva cu atentie exagerata timp de 20 de secunde.",
+        "Multumeste cuiva de 2 ori intr-un interval de 10 secunde pentru acelasi mic gest."
+      ];
+
+      const MED_MISSIONS = [
+        "Strecoara cuvantul \"sneaky\" de 2 ori in decurs de 15 minute, in contexte complet diferite, fara sa te dea nimeni de gol (sa te auda clar cineva).",
+        "Foloseste expresia \"nu-i dracu' asa de negru\" pe un ton serios despre o situatie super banala (sa te auda clar cineva).",
+        "Strecoara cuvantul \"parsiv\" in conversatie referindu-te la un obiect, la vreme sau la o gustare (nu la o persoana din camera).",
+        "Fa cel putin o persoana sa spuna \"Shrek\" fara sa pronunti tu cuvantul primul, fara derivate si fara telefon.",
+        "Fa cel putin o persoana sa spuna \"IKEA\" fara sa spui tu cuvantul primul, fara Suedia/chiftele si fara telefon.",
+        "Strecoara expresia \"between you and me\" inainte de o informatie pe care toata lumea din camera deja o stie sau o poate vedea.",
+        "Foloseste cuvantul \"telenovela\" intr-o fraza serioasa despre ceva din viata de zi cu zi (trafic, birou, un film, un mesaj).",
+        "Fa cel putin o persoana sa spuna \"horoscop\" sau o zodie fara sa zici tu niciunul dintre aceste cuvinte primul si fara telefon.",
+        "Convinge pe cineva sa-ti aduca apa, un servetel sau ceva de pe masa fara sa ceri direct (doar prin aluzii subtile).",
+        "Intoarce un obiect mic de pe masa (un bol gol, o telecomanda, o sticla, un pahar gol) invers fata de cum era si lasa-l asa 5 minute fara sa fii observat.",
+        "Fa pe cineva din grup sa caste sau sa se scarpine (vorbind natural despre somn, oboseala, par sau ceva similar).",
+        "Paraseste camera si intoarce-te schimband subtil un detaliu minor la tine (maneca suflecata diferit, siret dezlegat, ceasul pe alta mana) si stai asa cel putin 10 minute fara sa zica nimeni.",
+        "Propune sa ascultati o piesa pe care o stiu toti, dar cere-o descriind-o vag fara sa spui numele ei sau al artistului pana o ghiceste cineva.",
+        "Imprumuta telefonul sau un obiect mic al altcuiva pentru un motiv complet normal, tine-l macara 15 secunde, apoi inapoiaza-l cu un mic gest teatral de parca e un trofeu.",
+        "Aplauda singur scurt o realizare minuscula a cuiva si convinge inca cel putin o persoana sa aplaude cu tine.",
+        "Deschide discutia despre un subiect banal dar polarizant (gen ananas pe pizza, dus dimineata vs. seara) si fa minim 2 oameni sa se contrazica macara 2 minute.",
+        "Fa o poza discreta unui obiect total aleatoriu din camera (un colt de perete, un pahar gol, un picior de scaun) cu blitzul stins, apoi uita-te la ea serios ca un critic de arta.",
+        "Convinge pe cineva sa iti tina paharul sau telefonul cel putin 20 de secunde sub un pretext credibil, apoi ia-l inapoi fara sa te grabesti.",
+        "Stai pe jos langa canapea sau pe un loc complet nepotrivit (pe un colt de scaun, in prag) timp de cel putin 2 minute ca si cum e super confortabil.",
+        "Muta discret un obiect mic (un pix, un servetel, un suport de pahar, un breloc) cu vreo 50 cm din locul lui in alt loc vizibil si vezi daca observa cineva in 10 minute.",
+        "Fa pe cineva sa se ridice in picioare fara sa-i ceri tu explicit sa se ridice.",
+        "Spune un fapt scurt usor absurd (dar care suna plauzibil, sau o exagerare funny) si fa cel putin o persoana sa intrebe \"pe bune?\" sau sa te creada macara 5 secunde.",
+        "Leaga-ti si dezleaga-ti siretul (sau aranjeaza-ti o soseta/maneca) cu maxima concentrare, chiar daca nu avea nimic, in mijlocul unei discutii.",
+        "Cere cuiva o recomandare (de film, serial, mancare sau loc) si imediat noteaz-o teatral in telefon ca si cum viata ta depinde de ea.",
+        "Ia doua pahare similare (sau doua servetele/farfurii) si schimba-le locul pe masa cand nu se uita nimeni direct la ele.",
+        "Fa pe cineva sa se uite la tine si sa intrebe \"ce?\" sau \"e ceva?\" doar stand si uitandu-te la ei zambind foarte subtil fara sa zici nimic.",
+        "Pune o intrebare extrem de serioasa care incepe cu \"fara gluma acum...\" si apoi termin-o cu cea mai banala intrebare posibila.",
+        "Fa o legatura total fortata intre conversatia curenta si un desen animat sau film pe care il stie toata lumea, dar cu fata serioasa.",
+        "Ramai complet tacut cel putin 2 minute in timp ce grupul vorbeste activ, dand doar aprobator din cap la intervale regulate ca un terapeut.",
+        "Convinge pe cineva sa faca schimb de locuri cu tine folosind un motiv cat mai creativ.",
+        "Ia o lingurita, un capac sau un servetel impaturit si tine-l in mana ca si cum e un microfon cand spui o fraza scurta intr-o discutie normala.",
+        "Fa cel putin 2 persoane diferite sa ciocneasca in acelasi timp cu tine, fara sa declari un toast oficial.",
+        "Descrie o gustare sau o bautura de pe masa de parca ai fi jurat la un concurs gastronomic, fara cuvinte evidente gen \"bun\" sau \"gustos\", macara o fraza intreaga.",
+        "Fa un \"pinky promise\" (promisiune cu degetul mic) cu cineva pentru ceva total trivial.",
+        "Stai exact cu spatele la restul grupului timp de 15 secunde prefacandu-te ca te uiti atent la un perete, o fereastra sau o priza, apoi intoarce-te normal.",
+        "Fa pe cineva sa spuna cuvantul \"scuze\" sau \"pardon\" fara sa te lovesti intentionat de el.",
+        "Rosteste aceeasi interjectie sau tic verbal (gen \"mama\", \"vai\", \"aoleu\", \"wild\") de 3 ori in 3 minute in momente diferite.",
+        "Convinge pe cineva sa-ti dea o nota de la 1 la 10 pentru o chestie minora pe telefonul tau (un meme, o poza random, o stire veche).",
+        "Pune un suport de pahar (sau servetel) pe dos sau intr-un unghi straniu exact sub paharul altcuiva cand ai ocazia sa-l atingi.",
+        "Ia discret telecomanda (sau orice obiect folosit des) si pune-o intr-un loc unde nu sta de obicei, dar tot la vedere, timp de 5 minute.",
+        "Fa pe cineva sa rada fara sa spui o gluma si fara sa atingi pe cineva (doar printr-o privire, o reactie sau un sunet scurt).",
+        "Da un raspuns atat de diplomatic si neutru la o intrebare simpla incat lumea sa para putin confuza (gen \"e si da si nu, depinde mult de context si de perspectiva\").",
+        "Propune sa faceti rapid o fotografie de grup (sau un selfie cu cel putin 3 persoane) sub un pretext natural.",
+        "Imita discret 2 gesturi ale aceleiasi persoane (bautul, incrucisatul bratelor, aranjatul parului) in decurs de 2 minute fara sa observe.",
+        "Cere cuiva sa iti aminteasca \"ceva super important\" in 10 minute, fara sa-i explici clar ce.",
+        "Tensioneaza usor conversatia zicand brusc \"stai, chiar vreti sa vorbim despre asta?\" la un subiect complet inofensiv (gen vremea sau gustarile).",
+        "Asaza un obiect de pe masa fix in echilibru (o moneda in picioare, un capac pe margine, un pahar pe coltul servetelului) si nu comenta daca cade.",
+        "Verifica ora pe telefonul altcuiva sau pe un ceas de perete, apoi spune o ora gresita cu 2 sau 3 minute fara sa razi si vezi daca te corecteaza cineva."
+      ];
+
+      const HARD_MISSIONS = [
+        "Fa cel putin 2 persoane diferite sa spuna cuvantul \"Titanic\" sau \"Harry Potter\" fara sa le pronunti tu primul si fara telefon.",
+        "Fa cel putin 2 persoane diferite sa spuna cate o zi diferita a saptamanii (nu ziua de azi) intr-un minut de discutie, fara sa zici tu nicio zi prima data.",
+        "Strecoara expresia \"main character energy\" sau \"for the plot\" de 2 ori in conversatii diferite, pe ton serios, fara sa zambesti (sa te auda clar cineva).",
+        "Fa cel putin o persoana sa spuna \"McDonald's\" sau \"Netflix\" fara sa zici tu cuvantul primul, fara nume de filme/produse evidente si fara telefon.",
+        "Fa cel putin o persoana sa spuna \"Paris\" sau \"Batman\" fara sa pronunti tu cuvantul primul, fara derivate si fara telefon.",
+        "Fa cel putin o persoana sa spuna \"amenda\" sau \"dentist\" fara sa zici tu cuvantul primul si fara telefon.",
+        "Inventeaza o mini-regula stupida pentru urmatoarele 5 minute (gen ciocnim doar cu mana stanga sau nu avem voie sa zicem \"da\") si convinge minim 2 persoane sa o respecte macara 3 minute.",
+        "Fa toata lumea din camera (sau cel putin 3 persoane) sa se uite spre acelasi loc din tavan, podea, usa sau fereastra timp de cel putin 2 secunde, fara sa zici direct \"uitati-va acolo\".",
+        "Tine un toast complet serios si dramatic de 15 secunde dedicat unui obiect extrem de banal din camera (priza, covorul, un servetel) si convinge macara inca o persoana sa ridice paharul.",
+        "Reorganizeaza discret 3 obiecte mici de pe masa intr-o forma geometrica clara (triunghi perfect sau linie dreapta la milimetru) fara sa fii prins timp de 10 minute.",
+        "Iesi din camera si intoarce-te purtand sau tinand un obiect complet neasteptat (o lingura mare, o perna mica, un prosop pe umar, geaca pe umeri) si comporta-te normal timp de 3 minute pana zice cineva ceva.",
+        "Prefa-te ca raspunzi la un apel sau asculti un voice note super serios timp de 10 secunde, zi scurt \"mhm, da, rezolv maine\" si inchide natural.",
+        "Convinge grupul sa faca un mini-vot oficial (cu mana sus!) pe o intrebare complet absurda (gen \"daca ar fi sa fim o echipa de jaf, cine se panicheaza primul?\").",
+        "Da-i cuiva o imbratisare complet din senin, fara sa fie ziua lui sau sa plece, zi scurt \"aveam nevoie de asta, mersi\", apoi treci instant la alt subiect.",
+        "Gaseste un pretext natural sa schimbi piesa pe playlist spre un gen complet opus fata de ce mergea si las-o sa cante macara 45 de secunde fara sa te dea nimeni jos.",
+        "Convinge pe cineva din grup sa-ti faca o poza solo cu o postura super serioasa (de poster de film sau LinkedIn) folosind un obiect banal din camera ca recuzita.",
+        "Muta discret un obiect usor vizibil (un pahar gol, un bol mic, un ornament) dintr-o camera in alta si adu-l inapoi dupa 5 minute fara sa fii intrebat de el.",
+        "Poarta o conversatie de 20 de secunde cu un obiect neinsufletit (o planta, un scaun, un pahar) suficient de tare sa te auda cineva si cand te privesc zi calm \"scuze, ma ajuta sa ma gandesc\".",
+        "Fa pe cineva sa-ti dea din mana lui un obiect la care tu te prefaci ca nu ajungi, desi e la nici un metru de tine, fara sa para fortat.",
+        "Creeaza o mini-teorie conspirativa jucausa de 20 de secunde despre un brand sau obiect de pe masa si convinge macara o persoana sa o continue cu tine.",
+        "Fa 2 persoane sa joace piatra, hartie, foarfeca ca sa decida un lucru total lipsit de importanta (cine ia urmatoarea gustare, cine pune muzica, cine stinge becul).",
+        "Stai timp de 3 minute in mijlocul unei discutii fara sa folosesti decat intrebari (minim 3 intrebari consecutive in interventiile tale), fara nicio afirmatie, fara sa observe nimeni tiparul.",
+        "Fa pe cineva sa-si schimbe pozitia corpului (sa se indrepte, sa se mute cu scaunul sau sa se rezeme invers) imitandu-te pe tine la scurt timp dupa ce o faci tu evident.",
+        "Convinge pe cineva sa ia o gura sau o imbucatura din ceva de pe masa \"la comanda ta\" (gen \"hai, 3, 2, 1, simultan!\") si prinde sincronizarea cu inca o persoana.",
+        "Ia doua lucruri care clar nu se potrivesc impreuna (o cana si o telecomanda, o furculita langa chei) si lasa-le impreuna intr-un loc evident timp de 10 minute fara sa zici nimic.",
+        "Iesi din camera pentru 2 minute, intoarce-te si intra cu o energie exagerata de protagonist de sitcom salutand toata lumea de parca nu v-ati vazut de 3 saptamani.",
+        "Convinge pe cineva sa iti imprumute ceva purtat de el (un hanorac, o esarfa, un inel, sapca, un ceas) si poarta-l macara 5 minute.",
+        "Initiaza un mini-cor si fa minim 2 persoane sa fredoneze sau sa cante impreuna cu tine un vers dintr-o piesa cunoscuta de toti.",
+        "Fa o mini-recenzie de 20 de secunde a serii de pana acum cu voce de reporter TV (desi nu e nimic grav sau oficial), apoi revino instant la vocea ta normala.",
+        "Inventeaza un cuvant nou pentru un obiect comun de pe masa si foloseste-l de 3 ori in 5 minute pana il repeta cineva sau iti raspunde de parca l-ar sti.",
+        "Asaza-ti ochelarii, telefonul sau un servetel drept \"trofeu\" in mijlocul mesei pentru cine zice cel mai bun lucru si convinge pe cineva chiar sa concureze pentru el.",
+        "Fa pe cineva sa ghiceasca un numar de la 1 la 10 de 2 ori la rand (la 10 minute distanta) zicand prima data \"imi testez norocul\" si a doua oara \"hai inca o data, sa verific o chestie\".",
+        "Vorbeste 1 minut intreg la plural (\"noi credem\", \"noi am zis\", \"noi mergem\") referindu-te doar la tine, ca o fata regala, fara sa se ia nimeni de tine.",
+        "Fa un \"slow motion\" de 5 secunde absolut gratuit cand iei un pahar, deschizi o punga sau te asezi pe scaun, in timp ce te vede cel putin cineva, si continua ca si cum n-ai facut nimic.",
+        "Convinge pe cineva sa iti dea un \"sfat de viata\" super dramatic pentru o dilema minuscula (gen daca sa mai bei apa sau ce sa pui langa scaun) si multumeste-i de parca ti-a schimbat viata.",
+        "Impatureste un servetel curat intr-o forma clara (barcuta, avion, triunghi perfect) si strecoara-l discret sub paharul cuiva fara sa fii prins in flagrant."
+      ];
+
+      const RULES_SECTIONS = [
+        {
+          title: "Scopul jocului",
+          body: "Fiecare jucator primeste 5 misiuni secrete de facut pe parcursul serii, fara sa se prinda ceilalti. In acelasi timp, esti atent la ce fac restul ca sa ii prinzi in flagrant."
+        },
+        {
+          title: "Misiuni si punctaj",
+          body: "Ai 2 Usoare (1 pct fiecare), 2 Medii (2 pct fiecare) si 1 Grea (4 pct). Daca reusesti toate cele 5 misiuni fara sa fii prins la niciuna, primesti bonus Clean Sweep (+2 pct, maxim 12 pct din misiuni)."
+        },
+        {
+          title: "Swap-uri",
+          body: "Ai dreptul la maxim 2 swap-uri pe seara. Primesti o alta misiune strict de aceeasi dificultate din rezerva ta exclusiva (zero duplicate cu ceilalti). Nu poti schimba misiuni deja bifate sau prinse."
+        },
+        {
+          title: "Misiuni verbale",
+          body: "Se pun doar daca te-a auzit clar cel putin inca o persoana. La misiunile in care trebuie sa-i faci pe altii sa zica un cuvant sau nume, nu ai voie sa il zici tu primul (nici derivate) si nu ai voie sa arati poze pe telefon."
+        },
+        {
+          title: "Mecanica Prins!",
+          body: "Fiecare porneste cu 2 jetoane de acuzare. Daca prinzi pe cineva pe bune, misiunea lui se anuleaza (0 pct), iar tu primesti +1 pct pentru o Usoara sau +2 pct pentru o Medie sau Grea. Daca acuzarea e gresita, pierzi 1 jeton si primesti -1 pct."
+        },
+        {
+          title: "Timing si vanatoarea la ghici",
+          body: "Poti striga \"Prins!\" oricand, dar pentru o singura banuiala concreta (fara liste la ghici). Nu trebuie ghicit textul cuvant cu cuvant, doar ideea principala; daca exista dubii, masa voteaza rapid cu da/nu. Cine e prins dezvaluie doar acea misiune si continua cu restul."
+        },
+        {
+          title: "Reveal si clasament final",
+          body: "La final, fiecare isi vede doar propriul scor in tabul \"Scor\" si il trimite/copiaza catre Host. Gazda introduce toate scorurile intr-un singur loc (sau le importa automat din mesaje) si afiseaza podiumul cu confetti si un link pentru toti. La egalitate castiga cine a facut Grea (4 pct), apoi cele mai multe misiuni reusite, apoi cele mai putine ratari."
+        }
+      ];
+
+      const CONFIG_KEY = "covert_v2_config";
+      const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+      /* Seeded PRNG */
+      function cyrb128(str) {
+        let h1 = 1779033703, h2 = 3144134277, h3 = 1013904242, h4 = 2773480762;
+        for (let i = 0; i < str.length; i++) {
+          const k = str.charCodeAt(i);
+          h1 = h2 ^ Math.imul(h1 ^ k, 597399067);
+          h2 = h3 ^ Math.imul(h2 ^ k, 2869860233);
+          h3 = h4 ^ Math.imul(h3 ^ k, 951274213);
+          h4 = h1 ^ Math.imul(h4 ^ k, 2716044179);
+        }
+        h1 = Math.imul(h3 ^ (h1 >>> 18), 597399067);
+        h2 = Math.imul(h4 ^ (h2 >>> 22), 2869860233);
+        h3 = Math.imul(h1 ^ (h3 >>> 17), 951274213);
+        h4 = Math.imul(h2 ^ (h4 >>> 19), 2716044179);
+        return [(h1 ^ h2 ^ h3 ^ h4) >>> 0, (h2 ^ h1) >>> 0, (h3 ^ h1) >>> 0, (h4 ^ h1) >>> 0];
+      }
+
+      function mulberry32(a) {
+        return function () {
+          let t = (a += 0x6d2b79f5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function seededShuffle(items, seedStr) {
+        const rand = mulberry32(cyrb128(seedStr)[0]);
+        const arr = items.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        return arr;
+      }
+
+      function generateRoomCode() {
+        let out = "";
+        for (let i = 0; i < 4; i++) out += CODE_CHARS.charAt(Math.floor(Math.random() * CODE_CHARS.length));
+        return out;
+      }
+
+      function normalizeCode(val) {
+        return String(val || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
+      }
+
+      function sanitizeName(val) {
+        return String(val || "").replace(/[,|]/g, " ").replace(/\s+/g, " ").trim().slice(0, 20);
+      }
+
+      function codeHash(code) {
+        return cyrb128(normalizeCode(code))[0].toString(36);
+      }
+
+      function getSlotPool(code, slotIndex) {
+        const norm = normalizeCode(code);
+        const easyPool = seededShuffle(EASY_MISSIONS.map((text, idx) => ({ id: "e" + idx, diff: "easy", pts: 1, text })), norm + ":easy");
+        const medPool = seededShuffle(MED_MISSIONS.map((text, idx) => ({ id: "m" + idx, diff: "medium", pts: 2, text })), norm + ":medium");
+        const hardPool = seededShuffle(HARD_MISSIONS.map((text, idx) => ({ id: "h" + idx, diff: "hard", pts: 4, text })), norm + ":hard");
+        return {
+          active: [
+            easyPool[slotIndex * 4],
+            easyPool[slotIndex * 4 + 1],
+            medPool[slotIndex * 4],
+            medPool[slotIndex * 4 + 1],
+            hardPool[slotIndex * 3]
+          ],
+          reserves: {
+            easy: [easyPool[slotIndex * 4 + 2], easyPool[slotIndex * 4 + 3]],
+            medium: [medPool[slotIndex * 4 + 2], medPool[slotIndex * 4 + 3]],
+            hard: [hardPool[slotIndex * 3 + 1], hardPool[slotIndex * 3 + 2]]
+          }
+        };
+      }
+
+      function getMissionById(code, slotIndex, id) {
+        const pool = getSlotPool(code, slotIndex);
+        return pool.active.concat(pool.reserves.easy, pool.reserves.medium, pool.reserves.hard).find(m => m.id === id) || null;
+      }
+
+      /* Safe localStorage */
+      function lsGet(key) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) { return null; }
+      }
+
+      function lsSet(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      }
+
+      function lsRemove(key) {
+        try { localStorage.removeItem(key); } catch (e) {}
+      }
+
+      function slotKey(code, slotIndex) {
+        return "covert_v2_" + code + "_slot_" + slotIndex;
+      }
+
+      function hostBoardKey(code) {
+        return "covert_v2_board_" + code;
+      }
+
+      function rulesSeenKey(code) {
+        return "rulesSeen_" + codeHash(code);
+      }
+
+      /* Encode / Decode shared read-only results */
+      function encodeResults(players, board) {
+        const packed = players.map((_, idx) => {
+          const r = board[idx] || emptyBoardRow();
+          return [r.u, r.m, r.g, r.c1, r.c2, r.r, r.p].join(".");
+        }).join(",");
+        try {
+          return btoa(unescape(encodeURIComponent(packed))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        } catch (e) {
+          return encodeURIComponent(packed);
+        }
+      }
+
+      function decodeResults(token) {
+        if (!token) return null;
+        try {
+          let b64 = token.replace(/-/g, "+").replace(/_/g, "/");
+          while (b64.length % 4) b64 += "=";
+          const raw = decodeURIComponent(escape(atob(b64)));
+          return raw.split(",").map(seg => {
+            const parts = seg.split(".").map(x => parseInt(x, 10) || 0);
+            return {
+              u: Math.max(0, Math.min(2, parts[0] || 0)),
+              m: Math.max(0, Math.min(2, parts[1] || 0)),
+              g: parts[2] ? 1 : 0,
+              c1: Math.max(0, Math.min(24, parts[3] || 0)),
+              c2: Math.max(0, Math.min(24, parts[4] || 0)),
+              r: Math.max(0, Math.min(2, parts[5] || 0)),
+              p: Math.max(0, Math.min(5, parts[6] || 0))
+            };
+          });
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function emptyBoardRow() {
+        return { u: 0, m: 0, g: 0, c1: 0, c2: 0, r: 0, p: 0 };
+      }
+
+      function calcRowScore(row) {
+        const done = row.u + row.m + row.g;
+        const cleanSweep = (row.u === 2 && row.m === 2 && row.g === 1 && row.p === 0) ? 2 : 0;
+        const base = row.u * 1 + row.m * 2 + row.g * 4 + cleanSweep;
+        const total = base + row.c1 * 1 + row.c2 * 2 - row.r * 1;
+        return { done, cleanSweep, base, total, catches: row.c1 + row.c2 };
+      }
+
+      /* Runtime state */
+      let config = { code: "", players: [], selectedSlots: {} };
+      let draftPlayers = [];
+      let currentSlot = null;
+      let pState = null;
+      let hostBoard = {};
+      let sharedResults = null;
+      let revealedIds = new Set(); // Blur ALL missions by default!
+      let lastScreenBeforeHost = "pregame";
+      let activeTab = "misiuni";
+      let activeHostTab = "setup";
+      let pregameTab = "rules";
+
+      /* Helpers */
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function openModal(opts) {
+        document.getElementById("modal-title").textContent = opts.title || "";
+        document.getElementById("modal-body").innerHTML = opts.bodyHtml || "";
+        const act = document.getElementById("modal-actions");
+        act.className = "modal-actions" + (opts.stack ? " stack" : "");
+        act.innerHTML = "";
+        (opts.actions || []).forEach(a => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn " + (a.cls || "");
+          btn.textContent = a.label;
+          btn.addEventListener("click", () => {
+            const keepOpen = a.onClick ? a.onClick() : false;
+            if (!keepOpen) closeModal();
+          });
+          act.appendChild(btn);
+        });
+        document.getElementById("modal-backdrop").classList.add("open");
+      }
+
+      function closeModal() {
+        document.getElementById("modal-backdrop").classList.remove("open");
+      }
+
+      document.getElementById("modal-backdrop").addEventListener("click", (e) => {
+        if (e.target.id === "modal-backdrop") closeModal();
+      });
+
+      function copyText(text, successMsg) {
+        const done = () => showToast(successMsg || "Copiat!");
+        const fallback = () => {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          try { document.execCommand("copy"); done(); } catch (e) { showToast("Nu am putut copia automat."); }
+          document.body.removeChild(ta);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(fallback);
+        } else {
+          fallback();
+        }
+      }
+
+      function buildBaseUrl() {
+        return window.location.origin === "null"
+          ? window.location.href.split("?")[0]
+          : (window.location.origin + window.location.pathname);
+      }
+
+      function buildInviteUrl(code, players) {
+        return buildBaseUrl() + "?code=" + encodeURIComponent(code) + "&players=" + encodeURIComponent(players.join(","));
+      }
+
+      function buildResultsUrl(code, players, board) {
+        return buildInviteUrl(code, players) + "&results=" + encodeURIComponent(encodeResults(players, board));
+      }
+
+      function renderRulesInto(containerId) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        el.innerHTML = RULES_SECTIONS.map(s => `
+          <div class="rule-card">
+            <h3>${escapeHtml(s.title)}</h3>
+            <p>${escapeHtml(s.body)}</p>
+          </div>
+        `).join("");
+      }
+
+      /* Player State */
+      function loadOrCreatePlayerState(code, slotIndex) {
+        const key = slotKey(code, slotIndex);
+        const saved = lsGet(key);
+        const pool = getSlotPool(code, slotIndex);
+        if (saved && Array.isArray(saved.activeIds) && saved.activeIds.length === 5) {
+          return {
+            activeIds: saved.activeIds,
+            statuses: saved.statuses || {},
+            reserveIdx: saved.reserveIdx || { easy: 0, medium: 0, hard: 0 },
+            swapsLeft: typeof saved.swapsLeft === "number" ? saved.swapsLeft : 2,
+            tokensLeft: typeof saved.tokensLeft === "number" ? saved.tokensLeft : 2,
+            accusations: Array.isArray(saved.accusations) ? saved.accusations : [],
+            suspicionNotes: saved.suspicionNotes || {}
+          };
+        }
+        const statuses = {};
+        pool.active.forEach(m => { statuses[m.id] = "pending"; });
+        const fresh = {
+          activeIds: pool.active.map(m => m.id),
+          statuses,
+          reserveIdx: { easy: 0, medium: 0, hard: 0 },
+          swapsLeft: 2,
+          tokensLeft: 2,
+          accusations: [],
+          suspicionNotes: {}
+        };
+        lsSet(key, fresh);
+        return fresh;
+      }
+
+      function savePlayerState() {
+        if (!config.code || currentSlot === null || !pState) return;
+        lsSet(slotKey(config.code, currentSlot), pState);
+      }
+
+      function computeMyStats() {
+        let u = 0, m = 0, g = 0, p = 0;
+        pState.activeIds.forEach(id => {
+          const mission = getMissionById(config.code, currentSlot, id);
+          if (!mission) return;
+          const st = pState.statuses[id] || "pending";
+          if (st === "done") {
+            if (mission.diff === "easy") u++;
+            if (mission.diff === "medium") m++;
+            if (mission.diff === "hard") g++;
+          } else if (st === "caught") {
+            p++;
+          }
+        });
+        let c1 = 0, c2 = 0, r = 0;
+        pState.accusations.forEach(a => {
+          if (a.type === "catch") {
+            if (a.pts === 1) c1++;
+            else c2++;
+          } else {
+            r++;
+          }
+        });
+        const row = { u, m, g, c1, c2, r, p };
+        const calc = calcRowScore(row);
+        return Object.assign({}, row, calc);
+      }
+
+      function showScreen(id) {
+        document.getElementById("screen-pregame").classList.toggle("hidden", id !== "pregame");
+        document.getElementById("screen-host").classList.toggle("hidden", id !== "host");
+        document.getElementById("screen-game").classList.toggle("hidden", id !== "game");
+        document.getElementById("screen-results").classList.toggle("hidden", id !== "results");
+      }
+
+      /* Pre-game Screen (Reguli first) */
+      function openPregame(initialTab) {
+        const hasPlayers = config.players.length >= 2;
+        const codePill = document.getElementById("pregame-code-pill");
+        codePill.textContent = config.code;
+        codePill.classList.toggle("hidden", !hasPlayers);
+
+        pregameTab = initialTab || "rules";
+        const cta = document.getElementById("pregame-cta-btn");
+        cta.textContent = hasPlayers ? "Am inteles, alege numele" : "Seteaza joc nou (Host)";
+        renderRulesInto("pregame-rules-content");
+        renderPregamePick();
+        setPregameTab(pregameTab);
+        showScreen("pregame");
+      }
+
+      function setPregameTab(tab) {
+        if (tab === "host") {
+          lastScreenBeforeHost = "pregame";
+          openHostConsole("setup");
+          return;
+        }
+        if (tab === "pick" && config.players.length < 2) {
+          lastScreenBeforeHost = "pregame";
+          openHostConsole("setup");
+          return;
+        }
+        pregameTab = tab;
+        document.querySelectorAll("#pregame-pills .subtab-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.pre === tab);
+        });
+        document.getElementById("pre-panel-rules").classList.toggle("hidden", tab !== "rules");
+        document.getElementById("pre-panel-pick").classList.toggle("hidden", tab !== "pick");
+      }
+
+      document.querySelectorAll("#pregame-pills .subtab-btn").forEach(btn => {
+        btn.addEventListener("click", () => setPregameTab(btn.dataset.pre));
+      });
+
+      document.getElementById("pregame-host-btn").addEventListener("click", () => {
+        lastScreenBeforeHost = "pregame";
+        openHostConsole("setup");
+      });
+
+      document.getElementById("pregame-cta-btn").addEventListener("click", () => {
+        lsSet(rulesSeenKey(config.code), true);
+        if (config.players.length >= 2) {
+          setPregameTab("pick");
+        } else {
+          lastScreenBeforeHost = "pregame";
+          openHostConsole("setup");
+        }
+      });
+
+      function renderPregamePick() {
+        const grid = document.getElementById("pick-player-grid");
+        grid.innerHTML = "";
+        config.players.forEach((name, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pick-btn" + (config.selectedSlots[config.code] === idx ? " active-slot" : "");
+          btn.textContent = name;
+          btn.addEventListener("click", () => {
+            const activeSlot = config.selectedSlots[config.code];
+            if (activeSlot !== undefined && activeSlot !== idx) {
+              openModal({
+                title: "Schimbi profilul?",
+                bodyHtml: "Vrei sa intri pe alt profil? Ai grija sa nu vezi misiunile altcuiva.",
+                actions: [
+                  { label: "Inapoi", cls: "" },
+                  { label: "Intra", cls: "btn-red", onClick: () => enterPlayerSlot(idx) }
+                ]
+              });
+            } else {
+              enterPlayerSlot(idx);
+            }
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      /* Enter Player Slot */
+      function enterPlayerSlot(slotIdx) {
+        currentSlot = slotIdx;
+        if (!config.selectedSlots) config.selectedSlots = {};
+        config.selectedSlots[config.code] = slotIdx;
+        lsSet(CONFIG_KEY, config);
+        lsSet(rulesSeenKey(config.code), true);
+        pState = loadOrCreatePlayerState(config.code, currentSlot);
+        revealedIds = new Set(); // Start ALL blurred!
+        renderMissionsTab();
+        renderPrinsTab();
+        renderRulesInto("game-rules-content");
+        renderScorTab();
+        setActiveTab("misiuni");
+        showScreen("game");
+      }
+
+      /* Host Console */
+      function openHostConsole(subtab) {
+        document.getElementById("setup-code-input").value = config.code || generateRoomCode();
+        draftPlayers = config.players.slice();
+        document.getElementById("setup-warn").textContent = "";
+        document.getElementById("setup-add-input").value = "";
+        document.getElementById("host-back-to-my-game").classList.toggle("hidden", currentSlot === null);
+        hostBoard = lsGet(hostBoardKey(config.code)) || {};
+        renderSetupPlayers();
+        renderRulesInto("host-rules-content");
+        renderHostScoreboard();
+        setHostTab(subtab || "setup");
+        showScreen("host");
+      }
+
+      function setHostTab(tab) {
+        activeHostTab = tab;
+        document.querySelectorAll("#host-subtabs .subtab-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.host === tab);
+        });
+        document.getElementById("host-panel-setup").classList.toggle("hidden", tab !== "setup");
+        document.getElementById("host-panel-rules").classList.toggle("hidden", tab !== "rules");
+        document.getElementById("host-panel-board").classList.toggle("hidden", tab !== "board");
+        if (tab === "board") {
+          document.getElementById("host-board-edit").classList.remove("hidden");
+          document.getElementById("host-board-podium").classList.add("hidden");
+          renderHostScoreboard();
+        }
+      }
+
+      document.querySelectorAll("#host-subtabs .subtab-btn").forEach(btn => {
+        btn.addEventListener("click", () => setHostTab(btn.dataset.host));
+      });
+
+      document.getElementById("host-back-btn").addEventListener("click", () => {
+        if (lastScreenBeforeHost === "game" && currentSlot !== null && config.players[currentSlot]) {
+          revealedIds.clear();
+          renderMissionsTab();
+          showScreen("game");
+        } else {
+          openPregame(config.players.length >= 2 ? "pick" : "rules");
+        }
+      });
+
+      document.getElementById("host-back-to-my-game").addEventListener("click", () => {
+        if (currentSlot !== null && config.players[currentSlot]) {
+          revealedIds.clear();
+          renderMissionsTab();
+          showScreen("game");
+        }
+      });
+
+      function renderSetupPlayers() {
+        const list = document.getElementById("setup-player-list");
+        document.getElementById("setup-count-pill").textContent = draftPlayers.length + "/12";
+        list.innerHTML = "";
+        draftPlayers.forEach((name, idx) => {
+          const row = document.createElement("div");
+          row.className = "player-row-edit";
+          row.innerHTML = `
+            <span class="slot-num">#${idx + 1}</span>
+            <span class="player-row-name">${escapeHtml(name)}</span>
+            <button type="button" class="tiny-icon-btn" data-up="${idx}" ${idx === 0 ? "disabled" : ""} aria-label="Sus">&#9650;</button>
+            <button type="button" class="tiny-icon-btn" data-dn="${idx}" ${idx === draftPlayers.length - 1 ? "disabled" : ""} aria-label="Jos">&#9660;</button>
+            <button type="button" class="tiny-icon-btn" data-rm="${idx}" aria-label="Sterge">x</button>
+          `;
+          list.appendChild(row);
+        });
+
+        list.querySelectorAll("[data-up]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const i = parseInt(btn.dataset.up, 10);
+            if (i > 0) {
+              const tmp = draftPlayers[i - 1];
+              draftPlayers[i - 1] = draftPlayers[i];
+              draftPlayers[i] = tmp;
+              renderSetupPlayers();
+            }
+          });
+        });
+
+        list.querySelectorAll("[data-dn]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const i = parseInt(btn.dataset.dn, 10);
+            if (i < draftPlayers.length - 1) {
+              const tmp = draftPlayers[i + 1];
+              draftPlayers[i + 1] = draftPlayers[i];
+              draftPlayers[i] = tmp;
+              renderSetupPlayers();
+            }
+          });
+        });
+
+        list.querySelectorAll("[data-rm]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const i = parseInt(btn.dataset.rm, 10);
+            draftPlayers.splice(i, 1);
+            renderSetupPlayers();
+          });
+        });
+
+        document.getElementById("setup-add-btn").disabled = draftPlayers.length >= 12;
+        document.getElementById("append-late-btn").disabled = draftPlayers.length >= 12;
+        document.getElementById("host-enter-game-btn").disabled = draftPlayers.length < 2;
+      }
+
+      function addDraftName() {
+        const input = document.getElementById("setup-add-input");
+        const warn = document.getElementById("setup-warn");
+        const clean = sanitizeName(input.value);
+        if (!clean) { warn.textContent = "Scrie un nume inainte sa adaugi."; return false; }
+        if (draftPlayers.length >= 12) { warn.textContent = "Maxim 12 jucatori."; return false; }
+        if (draftPlayers.some(p => p.toLowerCase() === clean.toLowerCase())) { warn.textContent = "Numele exista deja."; return false; }
+        draftPlayers.push(clean);
+        input.value = "";
+        warn.textContent = "";
+        renderSetupPlayers();
+        return true;
+      }
+
+      function commitSetup() {
+        const input = document.getElementById("setup-code-input");
+        let code = normalizeCode(input.value);
+        if (!code) { code = generateRoomCode(); input.value = code; }
+        if (draftPlayers.length < 2) {
+          document.getElementById("setup-warn").textContent = "Adauga cel putin 2 jucatori.";
+          return false;
+        }
+        config.code = code;
+        config.players = draftPlayers.slice();
+        if (!config.selectedSlots) config.selectedSlots = {};
+        if (config.selectedSlots[code] >= config.players.length) delete config.selectedSlots[code];
+        lsSet(CONFIG_KEY, config);
+        try {
+          window.history.replaceState({}, "", buildInviteUrl(code, config.players));
+        } catch (e) {}
+        return true;
+      }
+
+      document.getElementById("new-code-btn").addEventListener("click", () => {
+        document.getElementById("setup-code-input").value = generateRoomCode();
+      });
+      document.getElementById("setup-add-btn").addEventListener("click", addDraftName);
+      document.getElementById("setup-add-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); addDraftName(); }
+      });
+
+      document.getElementById("append-late-btn").addEventListener("click", () => {
+        const added = addDraftName();
+        if (added) {
+          commitSetup();
+          showToast("Jucator adaugat la final fara reset!");
+        }
+      });
+
+      document.getElementById("copy-link-btn").addEventListener("click", () => {
+        if (!commitSetup()) return;
+        copyText(buildInviteUrl(config.code, config.players), "Link copiat!");
+      });
+
+      document.getElementById("wa-share-btn").addEventListener("click", () => {
+        if (!commitSetup()) return;
+        const msg = "Intra in /covert. Citeste regulile si alege-ti numele: " + buildInviteUrl(config.code, config.players);
+        window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener,noreferrer");
+      });
+
+      document.getElementById("host-enter-game-btn").addEventListener("click", () => {
+        if (!commitSetup()) return;
+        openPregame(lsGet(rulesSeenKey(config.code)) ? "pick" : "rules");
+      });
+
+      /* Host Scoreboard */
+      function renderHostScoreboard() {
+        const wrap = document.getElementById("host-scoreboard-rows");
+        if (!config.players.length) {
+          wrap.innerHTML = '<p class="hint-text">Adauga jucatori in tabul Setup.</p>';
+          return;
+        }
+        wrap.innerHTML = "";
+        config.players.forEach((name, idx) => {
+          const row = hostBoard[idx] || emptyBoardRow();
+          hostBoard[idx] = row;
+          const calc = calcRowScore(row);
+          const card = document.createElement("div");
+          card.className = "host-score-card" + (idx === currentSlot ? " is-me" : "");
+
+          card.innerHTML = `
+            <div class="hsc-head">
+              <span class="hsc-name">${escapeHtml(name)}${idx === currentSlot ? " (tu)" : ""}</span>
+              <span class="hsc-total-wrap">
+                ${idx === currentSlot ? `<button type="button" class="mini-btn" data-pull-me="${idx}">Preia scorul meu</button>` : ""}
+                <span class="hsc-total">${calc.total} pct</span>
+              </span>
+            </div>
+            <div class="hsc-grid">
+              <div class="hsc-ctrl">
+                <div class="hsc-lbl">U (1p)</div>
+                <div class="stepper">
+                  <button type="button" class="step-btn" data-i="${idx}" data-k="u" data-d="-1">-</button>
+                  <span class="step-val">${row.u}</span>
+                  <button type="button" class="step-btn" data-i="${idx}" data-k="u" data-d="1">+</button>
+                </div>
+              </div>
+              <div class="hsc-ctrl">
+                <div class="hsc-lbl">M (2p)</div>
+                <div class="stepper">
+                  <button type="button" class="step-btn" data-i="${idx}" data-k="m" data-d="-1">-</button>
+                  <span class="step-val">${row.m}</span>
+                  <button type="button" class="step-btn" data-i="${idx}" data-k="m" data-d="1">+</button>
+                </div>
+              </div>
+              <div class="hsc-ctrl">
+                <div class="hsc-lbl">G (4p)</div>
+                <button type="button" class="toggle-g-btn ${row.g ? "on" : ""}" data-tg="${idx}">${row.g ? "DA" : "NU"}</button>
+              </div>
+              <div class="hsc-ctrl">
+                <div class="hsc-lbl">Prinse (P)</div>
+                <div class="stepper">
+                  <button type="button" class="step-btn" data-i="${idx}" data-k="p" data-d="-1">-</button>
+                  <span class="step-val">${row.p}</span>
+                  <button type="button" class="step-btn" data-i="${idx}" data-k="p" data-d="1">+</button>
+                </div>
+              </div>
+            </div>
+            <div class="hsc-grid" style="grid-template-columns: repeat(3, 1fr);">
+              <div class="hsc-ctrl">
+                <div class="hsc-lbl">Capturi +1</div>
+                <div class="stepper">
+                  <button type="button" class="step-btn" data-i="${idx}" data-k="c1" data-d="-1">-</button>
+                  <span class="step-val">${row.c1}</span>
+                  <button type="button" class="step-btn" data-i="${idx}" data-k="c1" data-d="1">+</button>
+                </div>
+              </div>
+              <div class="hsc-ctrl">
+                <div class="hsc-lbl">Capturi +2</div>
+                <div class="stepper">
+                  <button type="button" class="step-btn" data-i="${idx}" data-k="c2" data-d="-1">-</button>
+                  <span class="step-val">${row.c2}</span>
+                  <button type="button" class="step-btn" data-i="${idx}" data-k="c2" data-d="1">+</button>
+                </div>
+              </div>
+              <div class="hsc-ctrl">
+                <div class="hsc-lbl">Ratate -1</div>
+                <div class="stepper">
+                  <button type="button" class="step-btn" data-i="${idx}" data-k="r" data-d="-1">-</button>
+                  <span class="step-val">${row.r}</span>
+                  <button type="button" class="step-btn" data-i="${idx}" data-k="r" data-d="1">+</button>
+                </div>
+              </div>
+            </div>
+            <div class="hsc-badges">
+              ${calc.cleanSweep ? '<span class="hsc-mini-badge">+2 bonus 5/5</span>' : ""}
+              ${row.g ? '<span class="hsc-mini-badge" style="color:var(--red-bright);border-color:var(--red-border);background:var(--red-soft);">Daredevil</span>' : ""}
+            </div>
+          `;
+          wrap.appendChild(card);
+        });
+
+        wrap.querySelectorAll(".step-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = parseInt(btn.dataset.i, 10);
+            const k = btn.dataset.k;
+            const d = parseInt(btn.dataset.d, 10);
+            const limits = { u: 2, m: 2, p: 5, c1: 24, c2: 24, r: 2 };
+            const r = hostBoard[idx] || emptyBoardRow();
+            r[k] = Math.max(0, Math.min(limits[k], r[k] + d));
+            hostBoard[idx] = r;
+            lsSet(hostBoardKey(config.code), hostBoard);
+            renderHostScoreboard();
+          });
+        });
+
+        wrap.querySelectorAll("[data-tg]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = parseInt(btn.dataset.tg, 10);
+            const r = hostBoard[idx] || emptyBoardRow();
+            r.g = r.g ? 0 : 1;
+            hostBoard[idx] = r;
+            lsSet(hostBoardKey(config.code), hostBoard);
+            renderHostScoreboard();
+          });
+        });
+
+        wrap.querySelectorAll("[data-pull-me]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = parseInt(btn.dataset.pullMe, 10);
+            const st = computeMyStats();
+            hostBoard[idx] = { u: st.u, m: st.m, g: st.g, c1: st.c1, c2: st.c2, r: st.r, p: st.p };
+            lsSet(hostBoardKey(config.code), hostBoard);
+            renderHostScoreboard();
+            showToast("Scorul tau a fost preluat!");
+          });
+        });
+      }
+
+      /* Import WhatsApp / COVERT|... lines */
+      let importOpen = false;
+      document.getElementById("import-toggle-btn").addEventListener("click", () => {
+        importOpen = !importOpen;
+        document.getElementById("import-body").classList.toggle("hidden", !importOpen);
+        document.getElementById("import-toggle-btn").setAttribute("aria-expanded", String(importOpen));
+        document.getElementById("import-chevron").style.transform = importOpen ? "rotate(180deg)" : "rotate(0deg)";
+      });
+
+      document.getElementById("import-apply-btn").addEventListener("click", () => {
+        const raw = document.getElementById("import-textarea").value;
+        const regex = /COVERT\|([^|\r\n]+)\|(\d+)\|(\d+)\|(\d+)\|(\d+)\|(\d+)\|(\d+)\|(\d+)/gi;
+        let match;
+        let imported = 0;
+        while ((match = regex.exec(raw)) !== null) {
+          const pName = sanitizeName(match[1]).toLowerCase();
+          const idx = config.players.findIndex(n => n.toLowerCase() === pName);
+          if (idx !== -1) {
+            hostBoard[idx] = {
+              u: Math.max(0, Math.min(2, parseInt(match[2], 10) || 0)),
+              m: Math.max(0, Math.min(2, parseInt(match[3], 10) || 0)),
+              g: parseInt(match[4], 10) ? 1 : 0,
+              c1: Math.max(0, Math.min(24, parseInt(match[5], 10) || 0)),
+              c2: Math.max(0, Math.min(24, parseInt(match[6], 10) || 0)),
+              r: Math.max(0, Math.min(2, parseInt(match[7], 10) || 0)),
+              p: Math.max(0, Math.min(5, parseInt(match[8], 10) || 0))
+            };
+            imported++;
+          }
+        }
+        lsSet(hostBoardKey(config.code), hostBoard);
+        renderHostScoreboard();
+        showToast(imported > 0 ? ("Importate " + imported + " scoruri!") : "Nu am gasit linii COVERT|... potrivite.");
+      });
+
+      /* Podium Builder (shared between Host & Read-Only link) */
+      function buildStandings(players, board) {
+        const rows = players.map((name, idx) => {
+          const r = board[idx] || emptyBoardRow();
+          const c = calcRowScore(r);
+          return {
+            name,
+            u: r.u, m: r.m, g: r.g, c1: r.c1, c2: r.c2, r: r.r, p: r.p,
+            done: c.done,
+            catches: c.catches,
+            cleanSweep: c.cleanSweep,
+            score: c.total
+          };
+        });
+        rows.sort((a, b) => {
+          if (b.score !== a.score) return b.score - a.score;
+          if (b.g !== a.g) return b.g - a.g;
+          if (b.done !== a.done) return b.done - a.done;
+          return a.r - b.r;
+        });
+        return rows;
+      }
+
+      function renderPodiumMarkup(players, board, isHostView) {
+        const rows = buildStandings(players, board);
+        const first = rows[0], second = rows[1], third = rows[2];
+        const crownSvg = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M2 18h20v2H2v-2zm0-2l3-10 5 5 2-7 2 7 5-5 3 10H2z"/></svg>';
+
+        let tbNote = "";
+        if (first && second && first.score === second.score) {
+          if (first.g !== second.g) tbNote = "Egalitate la puncte: " + first.name + " castiga la tie-breaker (misiunea Grea reusita).";
+          else if (first.done !== second.done) tbNote = "Egalitate la puncte: " + first.name + " castiga prin mai multe misiuni reusite.";
+          else if (first.r !== second.r) tbNote = "Egalitate la puncte: " + first.name + " castiga prin mai putine ratari.";
+        }
+
+        let html = '<div class="card">';
+        html += '<div class="section-title"><span class="section-title-left"><span class="title-bar"></span>Clasament final</span><button type="button" class="mini-btn" id="replay-confetti-btn">Confetti</button></div>';
+        if (tbNote) html += `<div class="tb-note">${escapeHtml(tbNote)}</div>`;
+
+        html += '<div class="podium-stage">';
+        html += second ? `<div class="podium-col rank-2"><div class="pod-label">Locul 2</div><div class="pod-name">${escapeHtml(second.name)}</div><div class="pod-score">${second.score} pct</div></div>` : '<div></div>';
+        html += first ? `<div class="podium-col rank-1"><div class="crown-wrap">${crownSvg}</div><div class="pod-label">Mastermind</div><div class="pod-name">${escapeHtml(first.name)}</div><div class="pod-score">${first.score} pct</div></div>` : '';
+        html += third ? `<div class="podium-col rank-3"><div class="pod-label">Locul 3</div><div class="pod-name">${escapeHtml(third.name)}</div><div class="pod-score">${third.score} pct</div></div>` : '<div></div>';
+        html += '</div>';
+
+        html += '<div class="rank-table">';
+        rows.forEach((r, i) => {
+          html += `<div class="rank-row"><span class="rank-left"><span class="rank-pos">#${i + 1}</span><span>${escapeHtml(r.name)}${r.g ? ' <span class="dare-chip" style="padding:1px 6px;font-size:9px;">G</span>' : ""}</span></span><span class="rank-pts">${r.score} pct</span></div>`;
+        });
+        html += '</div>';
+
+        const ghostWinner = rows.filter(r => r.p === 0 && r.done >= 1).sort((a, b) => b.done - a.done || b.score - a.score || b.g - a.g)[0];
+        const maxCatches = Math.max(0, ...rows.map(r => r.catches));
+        const detectives = maxCatches >= 1 ? rows.filter(r => r.catches === maxCatches).map(r => r.name) : [];
+        const maxMisses = Math.max(0, ...rows.map(r => r.r));
+        const mostSus = maxMisses >= 1 ? rows.filter(r => r.r === maxMisses).map(r => r.name) : [];
+        const daredevils = rows.filter(r => r.g === 1).map(r => r.name);
+
+        html += `
+          <div class="awards-grid">
+            <div class="award-card"><div class="award-tag">Mastermind</div><div class="award-val">${first ? escapeHtml(first.name) : "Nimeni"}</div><div class="award-sub">Locul 1 (${first ? first.score : 0} pct)</div></div>
+            <div class="award-card"><div class="award-tag">Ghost</div><div class="award-val">${ghostWinner ? escapeHtml(ghostWinner.name) : "Nimeni"}</div><div class="award-sub">${ghostWinner ? ("0 prinse, " + ghostWinner.done + " reusite") : "Niciun jucator"}</div></div>
+            <div class="award-card"><div class="award-tag">Detective</div><div class="award-val">${detectives.length ? escapeHtml(detectives.join(", ")) : "Nimeni"}</div><div class="award-sub">${maxCatches >= 1 ? (maxCatches + " capturi") : "Nicio captura"}</div></div>
+            <div class="award-card"><div class="award-tag">Most Sus</div><div class="award-val">${mostSus.length ? escapeHtml(mostSus.join(", ")) : "Nimeni"}</div><div class="award-sub">${maxMisses >= 1 ? (maxMisses + " ratari") : "Nicio ratare"}</div></div>
+            <div class="award-card full"><div class="award-tag">Daredevil</div>${daredevils.length ? '<div class="dare-chips">' + daredevils.map(n => `<span class="dare-chip">${escapeHtml(n)}</span>`).join("") + '</div>' : '<div class="award-sub">Nimeni nu a bifat misiunea Grea.</div>'}</div>
+          </div>
+        `;
+
+        if (isHostView) {
+          html += `
+            <button type="button" class="btn btn-wa mt-3" id="wa-share-results-btn">Trimite clasamentul pe WhatsApp</button>
+            <button type="button" class="btn mt-2" id="edit-scores-back-btn">Editeaza scorurile</button>
+          `;
+        }
+        html += '</div>';
+        return html;
+      }
+
+      document.getElementById("show-final-podium-btn").addEventListener("click", () => {
+        lsSet(hostBoardKey(config.code), hostBoard);
+        const target = document.getElementById("host-board-podium");
+        target.innerHTML = renderPodiumMarkup(config.players, hostBoard, true);
+        document.getElementById("host-board-edit").classList.add("hidden");
+        target.classList.remove("hidden");
+        launchConfetti();
+
+        document.getElementById("replay-confetti-btn").addEventListener("click", launchConfetti);
+        document.getElementById("edit-scores-back-btn").addEventListener("click", () => {
+          target.classList.add("hidden");
+          document.getElementById("host-board-edit").classList.remove("hidden");
+        });
+        document.getElementById("wa-share-results-btn").addEventListener("click", () => {
+          const rows = buildStandings(config.players, hostBoard);
+          const url = buildResultsUrl(config.code, config.players, hostBoard);
+          const lines = ["/covert - Clasament final (" + config.code + ")"];
+          rows.forEach((r, i) => lines.push("#" + (i + 1) + " " + r.name + ": " + r.score + " pct" + (r.g ? " [G]" : "")));
+          lines.push("Vezi podiumul: " + url);
+          const fullMsg = lines.join("\n");
+          copyText(fullMsg, "Clasament si link copiate!");
+          window.open("https://wa.me/?text=" + encodeURIComponent(fullMsg), "_blank", "noopener,noreferrer");
+        });
+      });
+
+      document.getElementById("host-reset-scores-btn").addEventListener("click", () => {
+        openModal({
+          title: "Resetezi scorurile?",
+          bodyHtml: "Toate valorile din clasamentul Host vor fi resetate la 0.",
+          actions: [
+            { label: "Nu", cls: "" },
+            {
+              label: "Reseteaza",
+              cls: "btn-red",
+              onClick: () => {
+                hostBoard = {};
+                lsRemove(hostBoardKey(config.code));
+                renderHostScoreboard();
+                showToast("Scoruri resetate.");
+              }
+            }
+          ]
+        });
+      });
+
+      document.getElementById("host-new-game-btn").addEventListener("click", () => {
+        openModal({
+          title: "Joc nou",
+          bodyHtml: "Alege cum vrei sa incepi urmatorul joc.",
+          stack: true,
+          actions: [
+            {
+              label: "Cod nou (aceiasi jucatori)",
+              cls: "btn-red",
+              onClick: () => {
+                config.code = generateRoomCode();
+                hostBoard = {};
+                lsSet(CONFIG_KEY, config);
+                document.getElementById("setup-code-input").value = config.code;
+                setHostTab("setup");
+                showToast("Cod nou: " + config.code);
+              }
+            },
+            {
+              label: "Reset complet la Setup",
+              cls: "btn-outline-red",
+              onClick: () => {
+                lsRemove(CONFIG_KEY);
+                config = { code: generateRoomCode(), players: [], selectedSlots: {} };
+                draftPlayers = [];
+                currentSlot = null;
+                pState = null;
+                hostBoard = {};
+                try { window.history.replaceState({}, "", buildBaseUrl()); } catch (e) {}
+                openHostConsole("setup");
+                showToast("Setup resetat.");
+              }
+            },
+            { label: "Inapoi", cls: "" }
+          ]
+        });
+      });
+
+      /* Game Screen & Tabs */
+      function setActiveTab(tab) {
+        activeTab = tab;
+        // Always re-blur missions on tab switch for security!
+        revealedIds.clear();
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + tab));
+        if (tab === "misiuni") renderMissionsTab();
+        if (tab === "prins") renderPrinsTab();
+        if (tab === "scor") renderScorTab();
+      }
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.addEventListener("click", () => setActiveTab(btn.dataset.tab));
+      });
+
+      document.getElementById("game-host-btn").addEventListener("click", () => {
+        revealedIds.clear();
+        lastScreenBeforeHost = "game";
+        openHostConsole("setup");
+      });
+
+      document.getElementById("switch-player-link").addEventListener("click", () => {
+        openModal({
+          title: "Schimbi jucatorul?",
+          bodyHtml: "Ai grija sa nu vezi misiunile altui jucator.",
+          actions: [
+            { label: "Raman aici", cls: "" },
+            { label: "Schimba", cls: "btn-red", onClick: () => openPregame("pick") }
+          ]
+        });
+      });
+
+      /* Global Eye Button */
+      function syncGlobalEyeIcon() {
+        const allRevealed = pState && pState.activeIds.every(id => revealedIds.has(id));
+        document.getElementById("eye-open-svg").classList.toggle("hidden", !allRevealed);
+        document.getElementById("eye-closed-svg").classList.toggle("hidden", allRevealed);
+        document.getElementById("global-eye-btn").classList.toggle("active", allRevealed);
+      }
+
+      document.getElementById("global-eye-btn").addEventListener("click", () => {
+        if (!pState) return;
+        const allRevealed = pState.activeIds.every(id => revealedIds.has(id));
+        if (allRevealed) revealedIds.clear();
+        else pState.activeIds.forEach(id => revealedIds.add(id));
+        renderMissionsTab();
+      });
+
+      function autoReblur() {
+        if (!document.getElementById("screen-game").classList.contains("hidden")) {
+          revealedIds.clear();
+          if (activeTab === "misiuni") renderMissionsTab();
+        }
+      }
+      document.addEventListener("visibilitychange", () => { if (document.hidden) autoReblur(); });
+      window.addEventListener("blur", autoReblur);
+
+      /* TAB 1: MISIUNI */
+      function renderMissionsTab() {
+        const st = computeMyStats();
+        document.getElementById("stat-score").textContent = st.base + "/12 pct";
+        document.getElementById("stat-sweep-badge").classList.toggle("hidden", st.cleanSweep === 0);
+        document.getElementById("stat-swaps").textContent = pState.swapsLeft + "/2";
+        document.getElementById("stat-tokens").textContent = pState.tokensLeft + "/2";
+        document.getElementById("current-player-label").textContent = config.players[currentSlot] || "";
+        syncGlobalEyeIcon();
+
+        const container = document.getElementById("missions-container");
+        container.innerHTML = "";
+
+        pState.activeIds.forEach(id => {
+          const m = getMissionById(config.code, currentSlot, id);
+          if (!m) return;
+          const status = pState.statuses[id] || "pending";
+          const isBlurred = !revealedIds.has(id);
+          const canSwap = !isBlurred && status === "pending" && pState.swapsLeft > 0;
+          const badgeText = m.diff === "easy" ? "Usoara · 1 pct" : (m.diff === "medium" ? "Medie · 2 pct" : "Grea · 4 pct");
+
+          const card = document.createElement("div");
+          card.className = "mission-card tier-" + m.diff + (status !== "pending" ? " status-" + status : "") + (isBlurred ? " is-blurred" : "");
+          card.innerHTML = `
+            <div class="mission-head">
+              <div class="badges-left">
+                <span class="tier-badge ${m.diff}">${badgeText}</span>
+                ${m.diff === "hard" ? '<span class="tb-pill">TIE-BREAKER</span>' : ""}
+              </div>
+              ${status === "done" ? '<span class="status-pill done">REUSIT</span>' : ""}
+              ${status === "caught" ? '<span class="status-pill caught">PRINS · 0 PCT</span>' : ""}
+            </div>
+            <div class="mission-body">
+              <p class="mission-text">${escapeHtml(m.text)}</p>
+              <div class="blur-overlay"><span class="blur-pill">Apasa sa vezi</span></div>
+              <div class="unblur-hint">Apasa pe text sa blurezi la loc</div>
+            </div>
+            <div class="mission-actions">
+              <button type="button" class="m-btn btn-m-done ${status === "done" ? "active" : ""}" data-act="done" ${isBlurred ? "disabled" : ""}>Reusit</button>
+              <button type="button" class="m-btn btn-m-swap" data-act="swap" ${canSwap ? "" : "disabled"}>Swap</button>
+              <button type="button" class="m-btn btn-m-caught ${status === "caught" ? "active" : ""}" data-act="caught" ${isBlurred ? "disabled" : ""}>Prins</button>
+            </div>
+          `;
+
+          card.querySelector(".mission-body").addEventListener("click", () => {
+            if (revealedIds.has(id)) revealedIds.delete(id);
+            else revealedIds.add(id);
+            renderMissionsTab();
+          });
+
+          card.querySelector('[data-act="done"]').addEventListener("click", () => {
+            pState.statuses[id] = status === "done" ? "pending" : "done";
+            savePlayerState();
+            renderMissionsTab();
+            showToast(pState.statuses[id] === "done" ? "Bifat ca Reusit!" : "Misiune redeschisa");
+          });
+
+          card.querySelector('[data-act="caught"]').addEventListener("click", () => {
+            pState.statuses[id] = status === "caught" ? "pending" : "caught";
+            savePlayerState();
+            renderMissionsTab();
+            showToast(pState.statuses[id] === "caught" ? "Marcat ca Prins (0 pct)" : "Misiune redeschisa");
+          });
+
+          card.querySelector('[data-act="swap"]').addEventListener("click", () => {
+            if (pState.swapsLeft <= 0 || status !== "pending") return;
+            const pool = getSlotPool(config.code, currentSlot);
+            const rIdx = pState.reserveIdx[m.diff] || 0;
+            const nextM = pool.reserves[m.diff][rIdx];
+            if (!nextM) { showToast("Nu mai ai rezerve pe dificultatea asta."); return; }
+            openModal({
+              title: "Schimbi misiunea?",
+              bodyHtml: "Primesti alta misiune de aceeasi dificultate. Iti mai raman " + (pState.swapsLeft - 1) + "/2 swap-uri.",
+              actions: [
+                { label: "Inapoi", cls: "" },
+                {
+                  label: "Swap acum",
+                  cls: "btn-amber",
+                  onClick: () => {
+                    const pos = pState.activeIds.indexOf(id);
+                    if (pos !== -1) {
+                      revealedIds.delete(id);
+                      pState.activeIds[pos] = nextM.id;
+                      pState.statuses[nextM.id] = "pending";
+                      pState.reserveIdx[m.diff] = rIdx + 1;
+                      pState.swapsLeft = Math.max(0, pState.swapsLeft - 1);
+                      revealedIds.add(nextM.id); // Keep newly swapped card unblurred so player can read it
+                      savePlayerState();
+                      renderMissionsTab();
+                      showToast("Misiune schimbata!");
+                    }
+                  }
+                }
+              ]
+            });
+          });
+
+          container.appendChild(card);
+        });
+      }
+
+      /* TAB 2: PRINS! */
+      function renderPrinsTab() {
+        document.querySelectorAll("#token-dots .token-dot").forEach((d, idx) => d.classList.toggle("burned", idx >= pState.tokensLeft));
+        document.getElementById("token-count-text").textContent = "Jetoane: " + pState.tokensLeft + "/2";
+        const noTokens = pState.tokensLeft <= 0;
+        document.getElementById("open-catch-btn").disabled = noTokens;
+        document.getElementById("open-miss-btn").disabled = noTokens;
+        document.getElementById("tokens-exhausted").classList.toggle("hidden", !noTokens);
+
+        const list = document.getElementById("accusations-list");
+        if (pState.accusations.length === 0) {
+          list.innerHTML = '<p class="hint-text">Nicio acuzare inregistrata inca.</p>';
+        } else {
+          list.innerHTML = "";
+          pState.accusations.forEach((a, idx) => {
+            const item = document.createElement("div");
+            item.className = "log-item " + (a.type === "catch" ? "hit" : "miss");
+            const txt = a.type === "catch"
+              ? ("Prins: " + escapeHtml(a.target) + " (+" + a.pts + " pct)")
+              : ("Ratat: " + escapeHtml(a.target) + " (-1 pct)");
+            item.innerHTML = `
+              <div><div class="log-title">${txt}</div>${a.note ? '<div class="log-note">' + escapeHtml(a.note) + '</div>' : ""}</div>
+              <div class="log-actions">${idx === 0 ? '<button type="button" class="mini-btn undo" data-undo="1">Undo</button>' : ""}</div>
+            `;
+            list.appendChild(item);
+          });
+          const undoBtn = list.querySelector("[data-undo]");
+          if (undoBtn) {
+            undoBtn.addEventListener("click", () => {
+              const removed = pState.accusations.shift();
+              if (removed && removed.type === "miss") pState.tokensLeft = Math.min(2, pState.tokensLeft + 1);
+              savePlayerState();
+              renderPrinsTab();
+              renderMissionsTab();
+              showToast("Ultima acuzare anulata.");
+            });
+          }
+        }
+
+        const susp = document.getElementById("susp-list");
+        susp.innerHTML = "";
+        config.players.filter((_, idx) => idx !== currentSlot).forEach(name => {
+          const row = document.createElement("div");
+          row.className = "susp-row";
+          const val = pState.suspicionNotes[name] || "";
+          row.innerHTML = `<div class="susp-name">${escapeHtml(name)}</div><input type="text" class="input" value="${escapeHtml(val)}" placeholder="Notita scurta..." />`;
+          row.querySelector("input").addEventListener("input", (e) => {
+            pState.suspicionNotes[name] = e.target.value;
+            savePlayerState();
+          });
+          susp.appendChild(row);
+        });
+      }
+
+      document.getElementById("open-catch-btn").addEventListener("click", () => {
+        if (pState.tokensLeft <= 0) return;
+        const others = config.players.filter((_, idx) => idx !== currentSlot);
+        let pts = 2;
+        openModal({
+          title: "Am prins pe cineva",
+          bodyHtml: `
+            <div class="field"><label class="label">Jucator</label><select id="m-c-target" class="select mt-2">${others.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("")}</select></div>
+            <div class="field"><span class="label">Dificultate</span><div class="grid-2 mt-2" id="m-c-pts"><button type="button" class="seg-btn" data-p="1">Usoara (+1 pct)</button><button type="button" class="seg-btn active" data-p="2">Medie / Grea (+2 pct)</button></div></div>
+            <div class="field" style="margin-bottom:0;"><label class="label">Notita (optional)</label><input id="m-c-note" class="input mt-2" maxlength="80" placeholder="Ex: cuvantul plot twist" /></div>
+          `,
+          actions: [
+            { label: "Inapoi", cls: "" },
+            {
+              label: "Salveaza",
+              cls: "btn-green",
+              onClick: () => {
+                pState.accusations.unshift({ type: "catch", target: document.getElementById("m-c-target").value, pts, note: document.getElementById("m-c-note").value.trim() });
+                savePlayerState();
+                renderPrinsTab();
+                showToast("Captura salvata! +" + pts + " pct");
+              }
+            }
+          ]
+        });
+        document.querySelectorAll("#m-c-pts .seg-btn").forEach(b => b.addEventListener("click", () => {
+          pts = parseInt(b.dataset.p, 10);
+          document.querySelectorAll("#m-c-pts .seg-btn").forEach(x => x.classList.toggle("active", x === b));
+        }));
+      });
+
+      document.getElementById("open-miss-btn").addEventListener("click", () => {
+        if (pState.tokensLeft <= 0) return;
+        const others = config.players.filter((_, idx) => idx !== currentSlot);
+        openModal({
+          title: "Am ratat acuzarea",
+          bodyHtml: `
+            <p class="hint-text mb-2">Pierzi 1 jeton si primesti -1 pct.</p>
+            <div class="field"><label class="label">Pe cine ai acuzat?</label><select id="m-m-target" class="select mt-2">${others.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("")}</select></div>
+            <div class="field" style="margin-bottom:0;"><label class="label">Notita (optional)</label><input id="m-m-note" class="input mt-2" maxlength="80" placeholder="Ex: parea suspect" /></div>
+          `,
+          actions: [
+            { label: "Inapoi", cls: "" },
+            {
+              label: "Salveaza (-1 pct)",
+              cls: "btn-red",
+              onClick: () => {
+                pState.accusations.unshift({ type: "miss", target: document.getElementById("m-m-target").value, pts: -1, note: document.getElementById("m-m-note").value.trim() });
+                pState.tokensLeft = Math.max(0, pState.tokensLeft - 1);
+                savePlayerState();
+                renderPrinsTab();
+                showToast("Acuzare ratata (-1 pct)");
+              }
+            }
+          ]
+        });
+      });
+
+      let suspOpen = false;
+      document.getElementById("susp-toggle-btn").addEventListener("click", () => {
+        suspOpen = !suspOpen;
+        document.getElementById("susp-list").classList.toggle("hidden", !suspOpen);
+        document.getElementById("susp-toggle-btn").setAttribute("aria-expanded", String(suspOpen));
+        document.getElementById("susp-chevron").style.transform = suspOpen ? "rotate(180deg)" : "rotate(0deg)";
+      });
+
+      /* TAB 4: SCOR (Personal) */
+      function buildPersonalShareText() {
+        const st = computeMyStats();
+        const name = config.players[currentSlot] || "Agent";
+        const machine = ["COVERT", name, st.u, st.m, st.g, st.c1, st.c2, st.r, st.p].join("|");
+        return [
+          "/covert - " + name + ": " + st.total + " pct",
+          "U:" + st.u + "/2 | M:" + st.m + "/2 | G:" + st.g + "/1 | Bonus 5/5: " + (st.cleanSweep ? "+2" : "0"),
+          "Capturi +1: " + st.c1 + " | Capturi +2: " + st.c2 + " | Ratate: " + st.r + " | Prinse: " + st.p,
+          machine
+        ].join("\n");
+      }
+
+      function renderScorTab() {
+        const st = computeMyStats();
+        document.getElementById("scor-player-name").textContent = config.players[currentSlot] || "";
+        document.getElementById("my-tb-badge").classList.toggle("hidden", st.g === 0);
+        document.getElementById("shared-results-banner").classList.toggle("hidden", !sharedResults);
+
+        document.getElementById("my-summary-rows").innerHTML = `
+          <div class="summary-line"><span>Usoare (${st.u}/2)</span><strong>+${st.u} pct</strong></div>
+          <div class="summary-line"><span>Medii (${st.m}/2)</span><strong>+${st.m * 2} pct</strong></div>
+          <div class="summary-line"><span>Grea (${st.g}/1)</span><strong>+${st.g * 4} pct</strong></div>
+          <div class="summary-line"><span>Bonus 5/5 (Clean Sweep)</span><strong class="text-green">${st.cleanSweep ? "+2 pct" : "0 pct"}</strong></div>
+          <div class="summary-line"><span>Capturi +1 (${st.c1})</span><strong class="text-green">+${st.c1} pct</strong></div>
+          <div class="summary-line"><span>Capturi +2 (${st.c2})</span><strong class="text-green">+${st.c2 * 2} pct</strong></div>
+          <div class="summary-line"><span>Ratate (${st.r})</span><strong class="text-red">${st.r ? "-" + st.r : "0"} pct</strong></div>
+          <div class="summary-line"><span>Misiuni pierdute (Prins)</span><strong class="text-muted">${st.p}</strong></div>
+          <div class="summary-line total"><span>TOTAL</span><span>${st.total} pct</span></div>
+        `;
+
+        const ro = document.getElementById("my-missions-readout");
+        ro.innerHTML = "";
+        pState.activeIds.forEach(id => {
+          const m = getMissionById(config.code, currentSlot, id);
+          if (!m) return;
+          const status = pState.statuses[id] || "pending";
+          const stLabel = status === "done" ? '<span class="text-green">REUSIT</span>' : (status === "caught" ? '<span class="text-red">PRINS (0p)</span>' : '<span class="text-muted">NEBIFAT</span>');
+          const dLabel = m.diff === "easy" ? "Usoara" : (m.diff === "medium" ? "Medie" : "Grea");
+          const item = document.createElement("div");
+          item.className = "readout-item";
+          item.innerHTML = `<div class="readout-head"><span>${dLabel} (${m.pts}p)</span>${stLabel}</div><div>${escapeHtml(m.text)}</div>`;
+          ro.appendChild(item);
+        });
+      }
+
+      document.getElementById("copy-score-host-btn").addEventListener("click", () => {
+        copyText(buildPersonalShareText(), "Scor copiat pentru Host!");
+      });
+
+      document.getElementById("wa-score-host-btn").addEventListener("click", () => {
+        window.open("https://wa.me/?text=" + encodeURIComponent(buildPersonalShareText()), "_blank", "noopener,noreferrer");
+      });
+
+      document.getElementById("scor-to-host-board-btn").addEventListener("click", () => {
+        lastScreenBeforeHost = "game";
+        openHostConsole("board");
+      });
+
+      document.getElementById("open-shared-podium-btn").addEventListener("click", () => {
+        if (!sharedResults) return;
+        const cont = document.getElementById("shared-results-container");
+        cont.innerHTML = renderPodiumMarkup(config.players, sharedResults, false);
+        showScreen("results");
+        launchConfetti();
+        document.getElementById("replay-confetti-btn").addEventListener("click", launchConfetti);
+      });
+
+      document.getElementById("results-close-btn").addEventListener("click", () => {
+        if (currentSlot !== null && config.players[currentSlot]) showScreen("game");
+        else openPregame("rules");
+      });
+
+      /* Confetti */
+      function launchConfetti() {
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const canvas = document.getElementById("confetti-canvas");
+        const ctx = canvas.getContext("2d");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ["#e11d48", "#ef233c", "#f4f4f5", "#a1a1aa", "#27272f"];
+        const parts = Array.from({ length: 130 }, () => ({
+          x: Math.random() * canvas.width,
+          y: -15 - Math.random() * canvas.height * 0.35,
+          w: 6 + Math.random() * 6,
+          h: 6 + Math.random() * 8,
+          vx: (Math.random() - 0.5) * 4.2,
+          vy: 2.8 + Math.random() * 4.2,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.22,
+          c: colors[Math.floor(Math.random() * colors.length)]
+        }));
+        const start = performance.now();
+        function frame(now) {
+          const elapsed = now - start;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.globalAlpha = elapsed > 3200 ? Math.max(0, 1 - (elapsed - 3200) / 1000) : 1;
+          parts.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vr;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.c;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+          ctx.globalAlpha = 1;
+          if (elapsed < 4200) requestAnimationFrame(frame);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        requestAnimationFrame(frame);
+      }
+
+      /* Init */
+      function init() {
+        const params = new URLSearchParams(window.location.search);
+        const urlCode = normalizeCode(params.get("code") || "");
+        const urlPlayers = (params.get("players") || "").split(",").map(sanitizeName).filter(Boolean).slice(0, 12);
+        const urlResults = params.get("results") || "";
+
+        const saved = lsGet(CONFIG_KEY);
+        if (saved && saved.code && Array.isArray(saved.players)) {
+          config = saved;
+          if (!config.selectedSlots) config.selectedSlots = {};
+        }
+
+        if (urlCode && urlPlayers.length >= 2) {
+          config.code = urlCode;
+          config.players = urlPlayers;
+          if (!config.selectedSlots) config.selectedSlots = {};
+          lsSet(CONFIG_KEY, config);
+
+          if (urlResults) {
+            const decoded = decodeResults(urlResults);
+            if (decoded && decoded.length === urlPlayers.length) {
+              sharedResults = {};
+              decoded.forEach((row, idx) => { sharedResults[idx] = row; });
+              const cont = document.getElementById("shared-results-container");
+              cont.innerHTML = renderPodiumMarkup(config.players, sharedResults, false);
+              showScreen("results");
+              launchConfetti();
+              document.getElementById("replay-confetti-btn").addEventListener("click", launchConfetti);
+              return;
+            }
+          }
+
+          const remembered = config.selectedSlots[urlCode];
+          if (typeof remembered === "number" && remembered >= 0 && remembered < config.players.length && lsGet(rulesSeenKey(urlCode))) {
+            enterPlayerSlot(remembered);
+          } else {
+            openPregame("rules");
+          }
+          return;
+        }
+
+        if (config.code && config.players.length >= 2) {
+          const remembered = config.selectedSlots[config.code];
+          if (typeof remembered === "number" && remembered >= 0 && remembered < config.players.length && lsGet(rulesSeenKey(config.code))) {
+            enterPlayerSlot(remembered);
+          } else {
+            openPregame("rules");
+          }
+          return;
+        }
+
+        config.code = generateRoomCode();
+        openPregame("rules");
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
